@@ -116,7 +116,7 @@
 
     <version.io.javaoperatorsdk>7.8.0</version.io.javaoperatorsdk>
     <version.io.quarkiverse.googlecloudservices>2.25.1</version.io.quarkiverse.googlecloudservices>
-    <version.com.datastax.oss.quarkus>1.4.1</version.com.datastax.oss.quarkus>
+    <version.com.datastax.oss.quarkus>1.5.0</version.com.datastax.oss.quarkus>
     <version.com.datastax.oss>4.17.0</version.com.datastax.oss>
     <version.org.apache.camel.quarkus>3.40.1</version.org.apache.camel.quarkus>
     <version.io.quarkiverse.reactivemessaging.http>2.9.0</version.io.quarkiverse.reactivemessaging.http>
