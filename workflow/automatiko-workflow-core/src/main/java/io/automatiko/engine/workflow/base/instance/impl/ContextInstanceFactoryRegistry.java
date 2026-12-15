@@ -9,7 +9,6 @@ import io.automatiko.engine.workflow.base.core.Context;
 import io.automatiko.engine.workflow.base.core.context.exception.CompensationScope;
 import io.automatiko.engine.workflow.base.core.context.exception.ExceptionScope;
 import io.automatiko.engine.workflow.base.core.context.swimlane.SwimlaneContext;
-import io.automatiko.engine.workflow.base.core.context.variable.JsonVariableScope;
 import io.automatiko.engine.workflow.base.core.context.variable.VariableScope;
 import io.automatiko.engine.workflow.base.instance.ContextInstance;
 import io.automatiko.engine.workflow.base.instance.ContextInstanceContainer;
@@ -18,7 +17,6 @@ import io.automatiko.engine.workflow.base.instance.context.AbstractContextInstan
 import io.automatiko.engine.workflow.base.instance.context.exception.CompensationScopeInstance;
 import io.automatiko.engine.workflow.base.instance.context.exception.DefaultExceptionScopeInstance;
 import io.automatiko.engine.workflow.base.instance.context.swimlane.SwimlaneContextInstance;
-import io.automatiko.engine.workflow.base.instance.context.variable.JsonVariableContextInstanceFactory;
 import io.automatiko.engine.workflow.base.instance.context.variable.VariableScopeInstance;
 
 public class ContextInstanceFactoryRegistry {
@@ -29,7 +27,6 @@ public class ContextInstanceFactoryRegistry {
 
     public ContextInstanceFactoryRegistry() {
         this.registry = new HashMap<>();
-        this.registry.put(JsonVariableScope.class, new JsonVariableContextInstanceFactory());
     }
 
     public void register(Class<? extends Context> cls, ContextInstanceFactory factory) {

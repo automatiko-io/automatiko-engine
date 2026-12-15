@@ -4,13 +4,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 public class JsonSerializationOfFilesTest {
 
     @Test
-    public void testUrlFileSerialization() throws JsonProcessingException {
+    public void testUrlFileSerialization() throws JacksonException {
 
         UrlFile attachment = new UrlFile("test.pdf", "http://host:8080/file");
         attachment.attributes().put("author", "john");

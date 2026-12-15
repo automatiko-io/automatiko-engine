@@ -15,9 +15,6 @@ import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-
 import io.automatiko.engine.api.jobs.JobsService;
 import io.automatiko.engine.api.jobs.ProcessInstanceJobDescription;
 import io.automatiko.engine.api.jobs.ProcessJobDescription;
@@ -27,7 +24,6 @@ import io.automatiko.engine.jobs.api.JobNotFoundException;
 import io.automatiko.engine.jobs.api.URIBuilder;
 import io.quarkus.arc.properties.IfBuildProperty;
 import io.vertx.core.Vertx;
-import io.vertx.core.json.jackson.DatabindCodec;
 import io.vertx.ext.web.client.WebClient;
 import io.vertx.ext.web.client.WebClientOptions;
 
@@ -64,16 +60,6 @@ public class HttpBasedJobsService implements JobsService {
 
 	@PostConstruct
 	void initialize() {
-		DatabindCodec.mapper().disable(DeserializationFeature.ADJUST_DATES_TO_CONTEXT_TIME_ZONE);
-		DatabindCodec.mapper().disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
-		DatabindCodec.mapper().registerModule(new JavaTimeModule());
-		DatabindCodec.mapper().findAndRegisterModules();
-
-		DatabindCodec.prettyMapper().registerModule(new JavaTimeModule());
-		DatabindCodec.prettyMapper().findAndRegisterModules();
-		DatabindCodec.prettyMapper().disable(DeserializationFeature.ADJUST_DATES_TO_CONTEXT_TIME_ZONE);
-		DatabindCodec.prettyMapper().disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
-
 		if (providedWebClient.isResolvable()) {
 			this.client = providedWebClient.get();
 			LOGGER.debug("Using provided web client instance");
@@ -103,7 +89,7 @@ public class HttpBasedJobsService implements JobsService {
 				.rootProcessId(description.rootProcessId()).rootProcessInstanceId(description.rootProcessInstanceId())
 				.build();
 
-		client.post(JOBS_PATH).sendJson(job, res -> {
+		client.post(JOBS_PATH).sendJson(job).onComplete(res -> {
 
 			if (res.succeeded() && res.result().statusCode() == 200) {
 				LOGGER.debug("Creating of the job {} done with status code {} ", job, res.result().statusCode());
@@ -118,7 +104,7 @@ public class HttpBasedJobsService implements JobsService {
 
 	@Override
 	public boolean cancelJob(String id) {
-		client.delete(JOBS_PATH + "/" + id).send(res -> {
+		client.delete(JOBS_PATH + "/" + id).send().onComplete(res -> {
 			if (res.succeeded() && (res.result().statusCode() == 200 || res.result().statusCode() == 404)) {
 				LOGGER.debug("Canceling of the job {} done with status code {} ", id, res.result().statusCode());
 			} else {
@@ -134,7 +120,7 @@ public class HttpBasedJobsService implements JobsService {
 	public ZonedDateTime getScheduledTime(String id) {
 		CompletableFuture<Job> future = new CompletableFuture<Job>();
 
-		client.get(JOBS_PATH + "/" + id).send(res -> {
+		client.get(JOBS_PATH + "/" + id).send().onComplete(res -> {
 			if (res.succeeded() && res.result().statusCode() == 200) {
 				future.complete(res.result().bodyAsJson(Job.class));
 			} else if (res.succeeded() && res.result().statusCode() == 404) {

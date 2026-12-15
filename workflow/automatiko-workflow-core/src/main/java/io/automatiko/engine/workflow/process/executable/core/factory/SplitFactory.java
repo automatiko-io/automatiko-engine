@@ -3,7 +3,6 @@ package io.automatiko.engine.workflow.process.executable.core.factory;
 
 import io.automatiko.engine.workflow.base.instance.impl.ReturnValueConstraintEvaluator;
 import io.automatiko.engine.workflow.base.instance.impl.ReturnValueEvaluator;
-import io.automatiko.engine.workflow.base.instance.impl.jq.JqReturnValueEvaluator;
 import io.automatiko.engine.workflow.process.core.Node;
 import io.automatiko.engine.workflow.process.core.NodeContainer;
 import io.automatiko.engine.workflow.process.core.impl.ConnectionRef;
@@ -50,9 +49,6 @@ public class SplitFactory extends NodeFactory {
         constraintImpl.setDialect(dialect);
         constraintImpl.setConstraint(constraint);
         constraintImpl.setPriority(priority);
-        if (dialect.equals("jq")) {
-            constraintImpl.setEvaluator(new JqReturnValueEvaluator(constraint));
-        }
         getSplit().addConstraint(new ConnectionRef(name, toNodeId, Node.CONNECTION_DEFAULT_TYPE), constraintImpl);
         return this;
     }

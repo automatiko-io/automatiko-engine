@@ -15,11 +15,6 @@ By "well established and known languages" Automatiko means:
 - link:https://www.omg.org/spec/BPMN/[BPMN2] (Business Process Modeling and Notation)
 - link:https://www.omg.org/dmn/[DMN] (Decision Modeling and Notation)
 
-In addition to these already known in the market, a relatively new player is also supported
-in Automatiko:
-
-- link:https://serverlessworkflow.io/[Serverless Workflow] (a Cloud Native Computing Foundation project)
-
 Automatiko promotes the above mentioned languages as programming languages that can
 be used to build production ready services. It takes advantage of various constructs of
  these languages to provide services that are:
@@ -37,8 +32,8 @@ Before answering this fundamental question, we must take a look at its prerequis
 === Why should you use workflows?
 
 Workflows in general are meant to capture business logic in a structured way. That is
-done either graphically (e.g. like BPMN and DMN do with forms of flow charts) or declaratively as
-it is done in Serverless Workflow. This gives us first benefit of using workflows:
+done either graphically (e.g. like BPMN and DMN do with forms of flow charts) or as code (e.g. with
+the Java DSL). This gives us first benefit of using workflows:
 
 ====
 TIP: *Visibility*
@@ -124,7 +119,7 @@ libraries which allow it to run on many environments including:
   ** OpenShift
   ** AWS
 
-Automatiko allows you to use BPMN, Serverless Workflow, and DMN as programming languages for
+Automatiko allows you to use BPMN and DMN as programming languages for
 building services that automate your business logic, regardless of its domain.
 
 Automatiko is not intended to replace other programming languages, but helps us embrace out of the box and proven

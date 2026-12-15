@@ -533,17 +533,6 @@
         <version>${project.version}</version>
         <classifier>sources</classifier>
       </dependency>
-      <dependency>
-        <groupId>io.automatiko.workflow</groupId>
-        <artifactId>automatiko-workflow-serverless</artifactId>
-        <version>${project.version}</version>
-      </dependency>
-      <dependency>
-        <groupId>io.automatiko.workflow</groupId>
-        <artifactId>automatiko-workflow-serverless</artifactId>
-        <version>${project.version}</version>
-        <classifier>sources</classifier>
-      </dependency>
 
       <!-- decision -->
       <dependency>

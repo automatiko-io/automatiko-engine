@@ -18,8 +18,8 @@ public class LocalHostOnlyAccessPolicy<T> implements NamedAccessPolicy<ProcessIn
 
     private boolean allowFromLocalhostOnly() {
 
-        if (injectedHttpServletRequest != null && injectedHttpServletRequest.host() != null
-                && !injectedHttpServletRequest.host().toLowerCase().startsWith("localhost")) {
+        if (injectedHttpServletRequest != null && injectedHttpServletRequest.authority() != null
+                && !injectedHttpServletRequest.authority().host().toLowerCase().startsWith("localhost")) {
             return false;
         }
         return true;

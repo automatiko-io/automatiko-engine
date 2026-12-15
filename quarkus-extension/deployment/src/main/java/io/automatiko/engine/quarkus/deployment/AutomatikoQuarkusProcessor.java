@@ -311,46 +311,46 @@ public class AutomatikoQuarkusProcessor {
 
         // jackson node classes for serializing JSON tree instances
         reflectiveClass.produce(
-                ReflectiveClassBuildItem.builder("com.fasterxml.jackson.databind.node.TextNode").fields().methods().build());
+                ReflectiveClassBuildItem.builder("tools.jackson.databind.node.StringNode").fields().methods().build());
 
         reflectiveClass.produce(
-                ReflectiveClassBuildItem.builder("com.fasterxml.jackson.databind.node.BinaryNode").fields().methods().build());
+                ReflectiveClassBuildItem.builder("tools.jackson.databind.node.BinaryNode").fields().methods().build());
 
         reflectiveClass.produce(
-                ReflectiveClassBuildItem.builder("com.fasterxml.jackson.databind.node.BooleanNode").fields().methods().build());
+                ReflectiveClassBuildItem.builder("tools.jackson.databind.node.BooleanNode").fields().methods().build());
 
         reflectiveClass.produce(
-                ReflectiveClassBuildItem.builder("com.fasterxml.jackson.databind.node.NullNode").fields().methods().build());
+                ReflectiveClassBuildItem.builder("tools.jackson.databind.node.NullNode").fields().methods().build());
 
-        reflectiveClass.produce(ReflectiveClassBuildItem.builder("com.fasterxml.jackson.databind.node.BigIntegerNode").fields()
+        reflectiveClass.produce(ReflectiveClassBuildItem.builder("tools.jackson.databind.node.BigIntegerNode").fields()
                 .methods().build());
 
         reflectiveClass.produce(
-                ReflectiveClassBuildItem.builder("com.fasterxml.jackson.databind.node.DecimalNode").fields().methods().build());
+                ReflectiveClassBuildItem.builder("tools.jackson.databind.node.DecimalNode").fields().methods().build());
 
         reflectiveClass.produce(
-                ReflectiveClassBuildItem.builder("com.fasterxml.jackson.databind.node.DoubleNode").fields().methods().build());
+                ReflectiveClassBuildItem.builder("tools.jackson.databind.node.DoubleNode").fields().methods().build());
 
         reflectiveClass.produce(
-                ReflectiveClassBuildItem.builder("com.fasterxml.jackson.databind.node.FloatNode").fields().methods().build());
+                ReflectiveClassBuildItem.builder("tools.jackson.databind.node.FloatNode").fields().methods().build());
 
         reflectiveClass.produce(
-                ReflectiveClassBuildItem.builder("com.fasterxml.jackson.databind.node.IntNode").fields().methods().build());
+                ReflectiveClassBuildItem.builder("tools.jackson.databind.node.IntNode").fields().methods().build());
 
         reflectiveClass.produce(
-                ReflectiveClassBuildItem.builder("com.fasterxml.jackson.databind.node.LongNode").fields().methods().build());
+                ReflectiveClassBuildItem.builder("tools.jackson.databind.node.LongNode").fields().methods().build());
 
         reflectiveClass.produce(
-                ReflectiveClassBuildItem.builder("com.fasterxml.jackson.databind.node.ShortNode").fields().methods().build());
+                ReflectiveClassBuildItem.builder("tools.jackson.databind.node.ShortNode").fields().methods().build());
 
         reflectiveClass.produce(
-                ReflectiveClassBuildItem.builder("com.fasterxml.jackson.databind.node.POJONode").fields().methods().build());
+                ReflectiveClassBuildItem.builder("tools.jackson.databind.node.POJONode").fields().methods().build());
 
         reflectiveClass.produce(
-                ReflectiveClassBuildItem.builder("com.fasterxml.jackson.databind.node.ObjectNode").fields().methods().build());
+                ReflectiveClassBuildItem.builder("tools.jackson.databind.node.ObjectNode").fields().methods().build());
 
         reflectiveClass.produce(
-                ReflectiveClassBuildItem.builder("com.fasterxml.jackson.databind.node.ArrayNode").fields().methods().build());
+                ReflectiveClassBuildItem.builder("tools.jackson.databind.node.ArrayNode").fields().methods().build());
 
         reflectiveClass.produce(
                 ReflectiveClassBuildItem.builder(Long.class.getCanonicalName()).fields().methods().build());
@@ -393,8 +393,8 @@ public class AutomatikoQuarkusProcessor {
                     while (scanner.hasNextLine()) {
                         String className = scanner.nextLine();
 
-                        reflectiveClassHierarchy.produce(new ReflectiveHierarchyBuildItem.Builder()
-                                .type(Type.create(DotName.createSimple(className), Type.Kind.CLASS))
+                        reflectiveClassHierarchy.produce(ReflectiveHierarchyBuildItem
+                                .builder(Type.create(DotName.createSimple(className), Type.Kind.CLASS))
                                 .source(getClass().getSimpleName() + ">" + className)
                                 .build());
                     }
@@ -418,8 +418,6 @@ public class AutomatikoQuarkusProcessor {
 
         providerProducer.produce(new ServiceProviderBuildItem(AutomatikoConfigProperties.class.getCanonicalName(),
                 "io.automatiko.application.app.GeneratedAutomatikoConfigProperties"));
-
-        providerProducer.produce(ServiceProviderBuildItem.allProvidersFromClassPath("net.thisptr.jackson.jq.Function"));
     }
 
     @BuildStep

@@ -4,8 +4,8 @@ package io.automatiko.engine.codegen.data;
 import java.util.Arrays;
 import java.util.Date;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import io.automatiko.engine.api.workflow.workitem.WorkItemExecutionError;
 

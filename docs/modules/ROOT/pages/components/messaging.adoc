@@ -7,7 +7,7 @@ systems.
 
 Automatiko makes it easy to consume and produce events that are relevant to
 the workflow definition. These are defined in the workflow definition as
-message events (in BPMN) and events (in serverless workflow).
+message events (in BPMN).
 
 image::water-leaks-workflow-msg.png[]
 

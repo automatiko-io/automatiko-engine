@@ -28,7 +28,7 @@ public class VerificationTest {
                 + "    \"content\": \"Y29udGVudA==\",\n"
                 + "    \"name\": \"test.txt\"\n"
                 + "  }\n"
-                + "}}";
+                + "}";
         String id = given()
             .contentType(ContentType.JSON)
             .accept(ContentType.JSON)

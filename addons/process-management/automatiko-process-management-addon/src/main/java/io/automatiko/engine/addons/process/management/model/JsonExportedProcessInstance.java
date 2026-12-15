@@ -7,11 +7,14 @@ import java.util.Map;
 import org.eclipse.microprofile.openapi.annotations.enums.SchemaType;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 
 import io.automatiko.engine.api.workflow.ExportedProcessInstance;
 
@@ -24,7 +27,9 @@ public class JsonExportedProcessInstance extends ExportedProcessInstance<JsonNod
         super(null, null, null);
     }
 
-    public JsonExportedProcessInstance(JsonNode header, JsonNode instance, JsonNode timers) {
+    @JsonCreator
+    public JsonExportedProcessInstance(@JsonProperty("header") JsonNode header, @JsonProperty("instance") JsonNode instance,
+            @JsonProperty("timers") JsonNode timers) {
         super(header, instance, timers);
     }
 
@@ -88,7 +93,7 @@ public class JsonExportedProcessInstance extends ExportedProcessInstance<JsonNod
 
         try {
             return mapper.writeValueAsBytes(this);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new RuntimeException("Unable to serialize exported instance", e);
         }
     }

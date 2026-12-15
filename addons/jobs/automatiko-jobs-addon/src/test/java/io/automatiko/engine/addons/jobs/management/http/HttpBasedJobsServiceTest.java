@@ -7,7 +7,6 @@ import static org.mockito.ArgumentCaptor.forClass;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doAnswer;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.verify;
@@ -35,8 +34,8 @@ import io.automatiko.engine.api.jobs.ProcessInstanceJobDescription;
 import io.automatiko.engine.api.jobs.ProcessJobDescription;
 import io.automatiko.engine.jobs.api.Job;
 import io.automatiko.engine.jobs.api.JobNotFoundException;
-import io.vertx.core.AsyncResult;
-import io.vertx.core.Handler;
+import io.vertx.core.Future;
+import io.vertx.core.Promise;
 import io.vertx.core.Vertx;
 import io.vertx.core.buffer.Buffer;
 import io.vertx.ext.web.client.HttpRequest;
@@ -95,15 +94,17 @@ public class HttpBasedJobsServiceTest {
 	}
 
 	@Test
-	void testScheduleProcessInstanceJob(@Mock HttpRequest<Buffer> request) {
+	void testScheduleProcessInstanceJob(@Mock HttpRequest<Buffer> request, @Mock HttpResponse<Buffer> response) {
 		when(webClient.post(anyString())).thenReturn(request);
+		when(response.statusCode()).thenReturn(200);
+		when(request.sendJson(any())).thenReturn(Future.succeededFuture(response));
 
 		ProcessInstanceJobDescription processInstanceJobDescription = ProcessInstanceJobDescription.of(123,
 				ExactExpirationTime.now(), "processInstanceId", "processId", "1");
 		tested.scheduleProcessInstanceJob(processInstanceJobDescription);
 		verify(webClient).post("/jobs");
 		ArgumentCaptor<Job> jobArgumentCaptor = forClass(Job.class);
-		verify(request).sendJson(jobArgumentCaptor.capture(), any(Handler.class));
+		verify(request).sendJson(jobArgumentCaptor.capture());
 		Job job = jobArgumentCaptor.getValue();
 		assertThat(job.getId()).isEqualTo(processInstanceJobDescription.id());
 		assertThat(job.getExpirationTime()).isEqualTo(processInstanceJobDescription.expirationTime().get());
@@ -112,8 +113,10 @@ public class HttpBasedJobsServiceTest {
 	}
 
 	@Test
-	void testCancelJob(@Mock HttpRequest<Buffer> request) {
+	void testCancelJob(@Mock HttpRequest<Buffer> request, @Mock HttpResponse<Buffer> response) {
 		when(webClient.delete(anyString())).thenReturn(request);
+		when(response.statusCode()).thenReturn(200);
+		when(request.send()).thenReturn(Future.succeededFuture(response));
 		tested.cancelJob("123");
 		verify(webClient).delete("/jobs/123");
 	}
@@ -124,17 +127,14 @@ public class HttpBasedJobsServiceTest {
 		Job job = new Job();
 		job.setId("123");
 		job.setExpirationTime(ZonedDateTime.now());
-		AsyncResult<HttpResponse<Buffer>> asyncResult = mock(AsyncResult.class);
-		when(asyncResult.succeeded()).thenReturn(true);
-		when(asyncResult.result()).thenReturn(response);
 		when(response.statusCode()).thenReturn(200);
 		when(response.bodyAsJson(any())).thenReturn(job);
 
 		doAnswer(invocationOnMock -> {
-			Handler<AsyncResult<HttpResponse<Buffer>>> handler = invocationOnMock.getArgument(0);
-			executor.submit(() -> handler.handle(asyncResult));
-			return null;
-		}).when(request).send(any());
+			Promise<HttpResponse<Buffer>> promise = Promise.promise();
+			executor.submit(() -> promise.complete(response));
+			return promise.future();
+		}).when(request).send();
 
 		ZonedDateTime scheduledTime = tested.getScheduledTime("123");
 		assertThat(scheduledTime).isEqualTo(job.getExpirationTime());
@@ -144,16 +144,13 @@ public class HttpBasedJobsServiceTest {
 	@Test
 	void testGetScheduleTimeJobNotFound(@Mock HttpRequest<Buffer> request, @Mock HttpResponse<Buffer> response) {
 		when(webClient.get(anyString())).thenReturn(request);
-		AsyncResult<HttpResponse<Buffer>> asyncResult = mock(AsyncResult.class);
-		when(asyncResult.succeeded()).thenReturn(true);
-		when(asyncResult.result()).thenReturn(response);
 		when(response.statusCode()).thenReturn(404);
 
 		doAnswer(invocationOnMock -> {
-			Handler<AsyncResult<HttpResponse<Buffer>>> handler = invocationOnMock.getArgument(0);
-			executor.submit(() -> handler.handle(asyncResult));
-			return null;
-		}).when(request).send(any());
+			Promise<HttpResponse<Buffer>> promise = Promise.promise();
+			executor.submit(() -> promise.complete(response));
+			return promise.future();
+		}).when(request).send();
 
 		assertThatThrownBy(() -> tested.getScheduledTime("123")).hasCauseExactlyInstanceOf(JobNotFoundException.class);
 

@@ -20,7 +20,7 @@ public class DynamoDBContainer implements QuarkusTestResourceLifecycleManager {
     @SuppressWarnings("resource")
     @Override
     public Map<String, String> start() {
-        dynamodb = new FixedHostPortGenericContainer<>("amazon/dynamodb-local:1.11.477").withFixedExposedPort(8000, 8000)
+        dynamodb = new FixedHostPortGenericContainer<>("amazon/dynamodb-local:3.3.2").withFixedExposedPort(8000, 8000)
                 // wait for the server to be fully started
                 .waitingFor(Wait.forLogMessage(".*\\bInitializing DynamoDB Local\\b.*", 1))
                 .withCommand("-jar DynamoDBLocal.jar -inMemory -sharedDb")

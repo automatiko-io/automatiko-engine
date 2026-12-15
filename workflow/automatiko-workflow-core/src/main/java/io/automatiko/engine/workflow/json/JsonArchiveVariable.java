@@ -1,7 +1,7 @@
 package io.automatiko.engine.workflow.json;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 import io.automatiko.engine.api.workflow.ArchivedVariable;
 
@@ -18,7 +18,7 @@ public class JsonArchiveVariable extends ArchivedVariable {
 
         try {
             return mapper.writeValueAsBytes(getValue());
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new RuntimeException("Unable to serialize variable " + name, e);
         }
     }

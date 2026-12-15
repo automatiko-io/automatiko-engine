@@ -32,8 +32,6 @@ public class ProcessToExecModelGenerator {
     private static final String MODEL_CLASS_SUFFIX = "Model";
     private static final String PROCESS_TEMPLATE_FILE = "/class-templates/ProcessTemplate.java";
 
-    private static List<String> serverlessExtensions = Arrays.asList(".sw.yml", ".sw.yaml", ".sw.json");
-
     private final ProcessVisitor processVisitor;
     private String workflowType;
 
@@ -59,7 +57,7 @@ public class ProcessToExecModelGenerator {
         String packageName = parsedClazzFile.getPackageDeclaration().map(NodeWithName::getNameAsString).orElse(null);
         ProcessMetaData metadata = new ProcessMetaData(process.getId(), extractedProcessId, process.getName(),
                 ModelMetaData.version(process.getVersion()), packageName, processClazz.getNameAsString(),
-                extractSourcePath(process), isServerlessWorkflow(process));
+                extractSourcePath(process));
 
         Optional<MethodDeclaration> processMethod = parsedClazzFile.findFirst(MethodDeclaration.class,
                 sl -> sl.getName().asString().equals("buildProcess"));
@@ -79,8 +77,7 @@ public class ProcessToExecModelGenerator {
 
         String packageName = clazz.getPackageDeclaration().map(NodeWithName::getNameAsString).orElse(null);
         ProcessMetaData metadata = new ProcessMetaData(process.getId(), extractedProcessId, process.getName(),
-                ModelMetaData.version(process.getVersion()), packageName, "process", extractSourcePath(process),
-                isServerlessWorkflow(process));
+                ModelMetaData.version(process.getVersion()), packageName, "process", extractSourcePath(process));
 
         MethodDeclaration processMethod = new MethodDeclaration();
         processVisitor.visitProcess(process, processMethod, metadata, workflowType);
@@ -97,8 +94,7 @@ public class ProcessToExecModelGenerator {
                 VariableDeclarations.of((VariableScope) ((io.automatiko.engine.workflow.base.core.Process) process)
                         .getDefaultContext(VariableScope.VARIABLE_SCOPE)),
                 false,
-                isServerlessWorkflow(process) ? "/class-templates/JsonModelTemplate.java"
-                        : "/class-templates/ModelTemplate.java",
+                "/class-templates/ModelTemplate.java",
                 "Complete data model for " + process.getName(),
                 "Describes complete data model expected by " + process.getName());
     }
@@ -112,8 +108,7 @@ public class ProcessToExecModelGenerator {
                 VariableDeclarations.ofInput((VariableScope) ((io.automatiko.engine.workflow.base.core.Process) process)
                         .getDefaultContext(VariableScope.VARIABLE_SCOPE)),
                 true,
-                isServerlessWorkflow(process) ? "/class-templates/JsonModelTemplate.java"
-                        : "/class-templates/ModelNoIDTemplate.java",
+                "/class-templates/ModelNoIDTemplate.java",
                 "Input data model for " + process.getName(),
                 "Describes input data model expected by " + process.getName());
     }
@@ -127,8 +122,7 @@ public class ProcessToExecModelGenerator {
                 VariableDeclarations.ofOutput((VariableScope) ((io.automatiko.engine.workflow.base.core.Process) process)
                         .getDefaultContext(VariableScope.VARIABLE_SCOPE)),
                 true,
-                isServerlessWorkflow(process) ? "/class-templates/JsonOutputModelTemplate.java"
-                        : "/class-templates/ModelTemplate.java",
+                "/class-templates/ModelTemplate.java",
                 "Output data model for " + process.getName(),
                 "Describes output data model expected by " + process.getName());
     }
@@ -171,15 +165,6 @@ public class ProcessToExecModelGenerator {
         }
 
         return id;
-    }
-
-    public static boolean isServerlessWorkflow(WorkflowProcess process) {
-
-        return serverlessExtensions.stream()
-                .filter(ext -> extractSourcePath(process).endsWith(ext))
-                .findAny()
-                .isPresent();
-
     }
 
     protected static String extractSourcePath(WorkflowProcess process) {

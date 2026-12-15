@@ -180,33 +180,24 @@ public class TriggerMetaData {
         // and add trigger action
         BlockStmt actionBody = new BlockStmt();
         Expression variable;
-        if (metadata.isServerless()) {
-            variable = new CastExpr(new ClassOrInterfaceType(null, triggerMetaData.getDataType()),
-                    new MethodCallExpr(null, "variableExpression")
-                            .addArgument(new NameExpr(KCONTEXT_VAR))
-                            .addArgument(new StringLiteralExpr(triggerMetaData.getModelRef())));
+        Matcher matcher = PatternConstants.PARAMETER_MATCHER.matcher(triggerMetaData.getModelRef());
+        if (matcher.find()) {
+            String expression = matcher.group(1);
 
+            List<Variable> variables = variableScope.getVariables();
+            variables.stream().filter(v -> expression.contains(v.getName())).map(ActionNodeVisitor::makeAssignment)
+                    .forEach(actionBody::addStatement);
+
+            variables.stream().filter(v -> v.hasTag(Variable.VERSIONED_TAG)).map(ActionNodeVisitor::makeAssignmentVersions)
+                    .forEach(actionBody::addStatement);
+
+            variable = new CastExpr(new ClassOrInterfaceType(null, triggerMetaData.getDataType()),
+                    new NameExpr(expression));
         } else {
 
-            Matcher matcher = PatternConstants.PARAMETER_MATCHER.matcher(triggerMetaData.getModelRef());
-            if (matcher.find()) {
-                String expression = matcher.group(1);
-
-                List<Variable> variables = variableScope.getVariables();
-                variables.stream().filter(v -> expression.contains(v.getName())).map(ActionNodeVisitor::makeAssignment)
-                        .forEach(actionBody::addStatement);
-
-                variables.stream().filter(v -> v.hasTag(Variable.VERSIONED_TAG)).map(ActionNodeVisitor::makeAssignmentVersions)
-                        .forEach(actionBody::addStatement);
-
-                variable = new CastExpr(new ClassOrInterfaceType(null, triggerMetaData.getDataType()),
-                        new NameExpr(expression));
-            } else {
-
-                variable = new CastExpr(new ClassOrInterfaceType(null, triggerMetaData.getDataType()),
-                        new MethodCallExpr(new NameExpr(KCONTEXT_VAR), "getVariable")
-                                .addArgument(new StringLiteralExpr(triggerMetaData.getModelRef())));
-            }
+            variable = new CastExpr(new ClassOrInterfaceType(null, triggerMetaData.getDataType()),
+                    new MethodCallExpr(new NameExpr(KCONTEXT_VAR), "getVariable")
+                            .addArgument(new StringLiteralExpr(triggerMetaData.getModelRef())));
         }
 
         MethodCallExpr producerMethodCall = new MethodCallExpr(new NameExpr("producer_" + node.getId()), "produce")

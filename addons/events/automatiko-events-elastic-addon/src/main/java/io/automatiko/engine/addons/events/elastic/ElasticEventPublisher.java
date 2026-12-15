@@ -1,6 +1,5 @@
 package io.automatiko.engine.addons.events.elastic;
 
-import java.io.IOException;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -12,7 +11,7 @@ import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 import co.elastic.clients.transport.rest5_client.low_level.Request;
 import co.elastic.clients.transport.rest5_client.low_level.Response;
@@ -186,7 +185,7 @@ public class ElasticEventPublisher implements EventPublisher {
                 return;
             }
 
-        } catch (IOException e) {
+        } catch (tools.jackson.core.JacksonException e) {
             LOGGER.error("Error when publishing event to elastic", e);
         }
 

@@ -15,8 +15,8 @@ import org.eclipse.microprofile.reactive.messaging.Emitter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.util.StdDateFormat;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.util.StdDateFormat;
 
 import io.automatiko.engine.api.event.DataEvent;
 import io.automatiko.engine.api.event.EventPublisher;
@@ -56,7 +56,9 @@ public class ReactiveMessagingEventPublisher implements EventPublisher {
 
     @PostConstruct
     public void configure() {
-        json.setDateFormat(new StdDateFormat().withColonInTimeZone(true).withTimeZone(TimeZone.getDefault()));
+        json = json.rebuild()
+                .defaultDateFormat(new StdDateFormat().withColonInTimeZone(true).withTimeZone(TimeZone.getDefault()))
+                .build();
     }
 
     @Override

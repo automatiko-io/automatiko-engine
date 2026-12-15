@@ -12,13 +12,13 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
 import io.automatiko.engine.api.Application;
-import io.quarkus.test.QuarkusUnitTest;
+import io.quarkus.test.QuarkusExtensionTest;
 import io.restassured.http.ContentType;
 
 public class ProcessEndpointTest {
 
 	@RegisterExtension
-	static final QuarkusUnitTest config = new QuarkusUnitTest().setArchiveProducer(() -> ShrinkWrap
+	static final QuarkusExtensionTest config = new QuarkusExtensionTest().setArchiveProducer(() -> ShrinkWrap
 			.create(JavaArchive.class).addAsResource("test-process.bpmn", "src/main/resources/test-process.bpmn")
 			.addAsManifestResource(EmptyAsset.INSTANCE, "beans.xml"));
 

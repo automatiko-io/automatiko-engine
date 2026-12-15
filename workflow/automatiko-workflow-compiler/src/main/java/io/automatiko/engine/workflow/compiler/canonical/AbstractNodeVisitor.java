@@ -4,9 +4,7 @@ package io.automatiko.engine.workflow.compiler.canonical;
 import static com.github.javaparser.StaticJavaParser.parseClassOrInterfaceType;
 import static io.automatiko.engine.workflow.process.executable.core.Metadata.CUSTOM_AUTO_START;
 import static io.automatiko.engine.workflow.process.executable.core.Metadata.HIDDEN;
-import static io.automatiko.engine.workflow.process.executable.core.factory.MappableNodeFactory.METHOD_IN_JQ_MAPPING;
 import static io.automatiko.engine.workflow.process.executable.core.factory.MappableNodeFactory.METHOD_IN_MAPPING;
-import static io.automatiko.engine.workflow.process.executable.core.factory.MappableNodeFactory.METHOD_OUT_JQ_MAPPING;
 import static io.automatiko.engine.workflow.process.executable.core.factory.MappableNodeFactory.METHOD_OUT_MAPPING;
 import static io.automatiko.engine.workflow.process.executable.core.factory.NodeFactory.METHOD_DONE;
 import static io.automatiko.engine.workflow.process.executable.core.factory.NodeFactory.METHOD_NAME;
@@ -46,8 +44,6 @@ import io.automatiko.engine.services.utils.StringUtils;
 import io.automatiko.engine.workflow.base.core.context.variable.Mappable;
 import io.automatiko.engine.workflow.base.core.context.variable.Variable;
 import io.automatiko.engine.workflow.base.core.context.variable.VariableScope;
-import io.automatiko.engine.workflow.base.instance.impl.jq.TaskInputJqAssignmentAction;
-import io.automatiko.engine.workflow.base.instance.impl.jq.TaskOutputJqAssignmentAction;
 import io.automatiko.engine.workflow.process.core.impl.ConnectionImpl;
 import io.automatiko.engine.workflow.process.core.node.BoundaryEventNode;
 import io.automatiko.engine.workflow.process.core.node.DataAssociation;
@@ -173,80 +169,15 @@ public abstract class AbstractNodeVisitor<T extends Node> extends AbstractVisito
         return new ExpressionStmt(assignExpr);
     }
 
-    protected Statement makeAssignmentFromJsonModel(Variable v, String name) {
-        ClassOrInterfaceType jsonNodeType = parseClassOrInterfaceType("com.fasterxml.jackson.databind.JsonNode");
-        ClassOrInterfaceType type = parseClassOrInterfaceType(v.getType().getStringType());
-        // `type` `name` = (`type`) `model.get<Name>
-        AssignExpr assignExpr = new AssignExpr(new VariableDeclarationExpr(type, name),
-                new CastExpr(type,
-                        new MethodCallExpr(null, "fromJsonNode")
-                                .addArgument(new CastExpr(jsonNodeType,
-                                        new MethodCallExpr(new NameExpr("model"), "getWorkflowdata")
-                                                .addArgument(new StringLiteralExpr(name))))
-                                .addArgument(new NameExpr(type.asString() + ".class"))),
-                AssignExpr.Operator.ASSIGN);
-
-        return new ExpressionStmt(assignExpr);
-    }
-
     protected void addNodeMappings(WorkflowProcess process, Mappable node, BlockStmt body, String variableName) {
 
-        boolean serverless = ProcessToExecModelGenerator.isServerlessWorkflow(process);
-
-        if (serverless) {
-            for (DataAssociation association : node.getInAssociations()) {
-
-                if (association.getAssignments() != null && !association.getAssignments().isEmpty()) {
-                    TaskInputJqAssignmentAction action = (TaskInputJqAssignmentAction) association.getAssignments().get(0)
-                            .getMetaData("Action");
-
-                    String inputFilter = action.getInputFilterExpression();
-                    Set<String> params = action.getParamNames();
-
-                    List<Expression> expressions = new ArrayList<>();
-
-                    expressions
-                            .add(inputFilter != null ? new StringLiteralExpr().setString(inputFilter) : new NullLiteralExpr());
-
-                    for (String param : params) {
-
-                        expressions.add(param != null ? new StringLiteralExpr().setString(param) : new NullLiteralExpr());
-
-                    }
-
-                    body.addStatement(
-                            getFactoryMethod(variableName, METHOD_IN_JQ_MAPPING,
-                                    expressions.toArray(Expression[]::new)));
-
-                }
-            }
-            for (DataAssociation association : node.getOutAssociations()) {
-
-                if (association.getAssignments() != null && !association.getAssignments().isEmpty()) {
-                    TaskOutputJqAssignmentAction action = (TaskOutputJqAssignmentAction) association.getAssignments().get(0)
-                            .getMetaData("Action");
-
-                    String outputFilter = action.getOutputFilterExpression();
-                    String scopeFilter = action.getScopeFilter();
-                    body.addStatement(
-                            getFactoryMethod(variableName, METHOD_OUT_JQ_MAPPING,
-                                    (outputFilter != null ? new StringLiteralExpr().setString(outputFilter)
-                                            : new NullLiteralExpr()),
-                                    (scopeFilter != null ? new StringLiteralExpr().setString(scopeFilter)
-                                            : new NullLiteralExpr()),
-                                    new BooleanLiteralExpr(action.isIgnoreScopeFilter())));
-                }
-            }
-        } else {
-
-            for (Entry<String, String> entry : node.getInMappings().entrySet()) {
-                body.addStatement(getFactoryMethod(variableName, METHOD_IN_MAPPING, new StringLiteralExpr(entry.getKey()),
-                        new StringLiteralExpr(entry.getValue())));
-            }
-            for (Entry<String, String> entry : node.getOutMappings().entrySet()) {
-                body.addStatement(getFactoryMethod(variableName, METHOD_OUT_MAPPING, new StringLiteralExpr(entry.getKey()),
-                        new StringLiteralExpr(entry.getValue())));
-            }
+        for (Entry<String, String> entry : node.getInMappings().entrySet()) {
+            body.addStatement(getFactoryMethod(variableName, METHOD_IN_MAPPING, new StringLiteralExpr(entry.getKey()),
+                    new StringLiteralExpr(entry.getValue())));
+        }
+        for (Entry<String, String> entry : node.getOutMappings().entrySet()) {
+            body.addStatement(getFactoryMethod(variableName, METHOD_OUT_MAPPING, new StringLiteralExpr(entry.getKey()),
+                    new StringLiteralExpr(entry.getValue())));
         }
     }
 

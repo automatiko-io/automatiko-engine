@@ -8,8 +8,9 @@ import io.automatiko.engine.api.runtime.process.NodeInstance;
 import io.automatiko.engine.api.runtime.process.ProcessInstance;
 import io.automatiko.engine.api.event.DataEvent;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.util.StdDateFormat;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.util.StdDateFormat;
 
 import org.eclipse.microprofile.reactive.messaging.Message;
 
@@ -19,11 +20,9 @@ public class MessageProducer {
     Object emitter;
     
     Optional<Boolean> useCloudEvents = Optional.of(true);
-    private ObjectMapper json = new ObjectMapper();
-
-	{
-		json.setDateFormat(new StdDateFormat().withColonInTimeZone(true).withTimeZone(TimeZone.getDefault()));
-	}
+    private ObjectMapper json = JsonMapper.builder()
+            .defaultDateFormat(new StdDateFormat().withColonInTimeZone(true).withTimeZone(TimeZone.getDefault()))
+            .build();
 
     public void configure() {
 		

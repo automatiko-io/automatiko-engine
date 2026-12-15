@@ -11,6 +11,8 @@ import static io.automatiko.engine.api.workflow.ProcessInstanceReadMode.MUTABLE_
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+
+import tools.jackson.core.JacksonException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
@@ -427,8 +429,8 @@ public class MongodbProcessInstances implements MutableProcessInstances {
                 cachedInstances.remove(resolvedId);
                 cachedInstances.remove(id);
             }
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
+        } catch (JacksonException e) {
+            throw new UncheckedIOException(new IOException(e));
         }
     }
 
@@ -512,8 +514,8 @@ public class MongodbProcessInstances implements MutableProcessInstances {
                 cachedInstances.remove(resolvedId);
                 cachedInstances.remove(id);
             }
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
+        } catch (JacksonException e) {
+            throw new UncheckedIOException(new IOException(e));
         }
 
     }
@@ -609,8 +611,8 @@ public class MongodbProcessInstances implements MutableProcessInstances {
                 pi = ((AbstractProcess) process).createReadOnlyInstance(wpi, model);
             }
             return pi;
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
+        } catch (JacksonException e) {
+            throw new UncheckedIOException(new IOException(e));
         }
     }
 
@@ -648,7 +650,7 @@ public class MongodbProcessInstances implements MutableProcessInstances {
                 } else {
                     return null;
                 }
-            } catch (IOException e) {
+            } catch (JacksonException e) {
                 LOGGER.error("Unexpected exception thrown when reloading process instance {}", instance.id(), e);
                 return null;
             }

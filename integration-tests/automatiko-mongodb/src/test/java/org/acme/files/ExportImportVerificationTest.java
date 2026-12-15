@@ -12,7 +12,7 @@ import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.http.ContentType;
@@ -30,7 +30,7 @@ public class ExportImportVerificationTest {
                 + "    \"content\": \"Y29udGVudA==\",\n"
                 + "    \"name\": \"test.txt\"\n"
                 + "  }\n"
-                + "}}";
+                + "}";
         String id = given()
                 .contentType(ContentType.JSON)
                 .accept(ContentType.JSON)

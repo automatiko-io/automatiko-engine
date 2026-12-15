@@ -18,9 +18,9 @@ import org.mockito.Mockito;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.http.ContentType;
 import io.smallrye.reactive.messaging.camel.CamelMessage;
-import io.smallrye.reactive.messaging.memory.InMemoryConnector;
-import io.smallrye.reactive.messaging.memory.InMemorySource;
-import jakarta.enterprise.inject.Any;
+import io.smallrye.reactive.messaging.memory.TestingConnector;
+import org.eclipse.microprofile.reactive.messaging.spi.Connector;
+import io.smallrye.reactive.messaging.memory.TestIncoming;
 import jakarta.inject.Inject;
 import jakarta.mail.Message;
 import jakarta.mail.MessagingException;
@@ -30,8 +30,8 @@ public class VerificationTest {
  // @formatter:off
     
     @Inject 
-    @Any
-    InMemoryConnector connector;
+    @Connector(TestingConnector.CONNECTOR)
+    TestingConnector connector;
 
     
     @Test
@@ -48,11 +48,11 @@ public class VerificationTest {
         
         Mockito.when(exchange.getIn()).thenReturn(mail);
         
-        InMemorySource<CamelMessage<?>> channelT = connector.source("email-received");               
+        TestIncoming<CamelMessage<?>> channelT = connector.incoming("email-received");               
         
         CamelMessage<Object> message = new CamelMessage<Object>(exchange, null);
         
-        channelT.send(message);
+        channelT.deliver(message);
    
         String id = given()
             .accept(ContentType.JSON)

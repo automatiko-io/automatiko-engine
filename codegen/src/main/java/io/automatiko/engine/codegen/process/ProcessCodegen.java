@@ -70,7 +70,6 @@ import io.automatiko.engine.workflow.compiler.xml.SemanticModules;
 import io.automatiko.engine.workflow.compiler.xml.XmlProcessReader;
 import io.automatiko.engine.workflow.process.core.node.SubProcessNode;
 import io.automatiko.engine.workflow.process.core.node.WorkItemNode;
-import io.automatiko.engine.workflow.serverless.parser.ServerlessWorkflowParser;
 
 /**
  * Entry point to process code generation
@@ -82,20 +81,11 @@ public class ProcessCodegen extends AbstractGenerator {
     private static final SemanticModules BPMN_SEMANTIC_MODULES = new SemanticModules();
     public static final Set<String> SUPPORTED_BPMN_EXTENSIONS = Collections
             .unmodifiableSet(new HashSet<>(Arrays.asList(".bpmn", ".bpmn2")));
-    private static final String YAML_PARSER = "yml";
-    private static final String JSON_PARSER = "json";
-    public static final Map<String, String> SUPPORTED_SW_EXTENSIONS;
 
     static {
         BPMN_SEMANTIC_MODULES.addSemanticModule(new BPMNSemanticModule());
         BPMN_SEMANTIC_MODULES.addSemanticModule(new BPMNExtensionsSemanticModule());
         BPMN_SEMANTIC_MODULES.addSemanticModule(new BPMNDISemanticModule());
-
-        Map<String, String> extMap = new HashMap<>();
-        extMap.put(".sw.yml", YAML_PARSER);
-        extMap.put(".sw.yaml", YAML_PARSER);
-        extMap.put(".sw.json", JSON_PARSER);
-        SUPPORTED_SW_EXTENSIONS = Collections.unmodifiableMap(extMap);
     }
 
     private ClassLoader contextClassLoader;
@@ -120,16 +110,6 @@ public class ProcessCodegen extends AbstractGenerator {
                         resource.setResourceType(resourceType);
                         resource.setSourcePath(entry.getName());
                         processes.addAll(parseProcessFile(resource));
-                    } else if (SUPPORTED_SW_EXTENSIONS.keySet().stream().anyMatch(entry.getName()::endsWith)) {
-                        InternalResource resource = new ByteArrayResource(
-                                readBytesFromInputStream(zipFile.getInputStream(entry)));
-                        resource.setResourceType(resourceType);
-                        resource.setSourcePath(entry.getName());
-
-                        SUPPORTED_SW_EXTENSIONS.entrySet().stream()
-                                .filter(e -> entry.getName().endsWith(e.getKey()))
-                                .forEach(e -> processes.add(parseWorkflowFile(resource, e.getValue())));
-
                     }
                 }
             } catch (IOException e) {
@@ -176,8 +156,7 @@ public class ProcessCodegen extends AbstractGenerator {
 
                 try (Stream<Path> filesStream = Files.walk(file.toPath())) {
                     List<File> files = filesStream
-                            .filter(p -> SUPPORTED_BPMN_EXTENSIONS.stream().anyMatch(p.toString()::endsWith)
-                                    || SUPPORTED_SW_EXTENSIONS.keySet().stream().anyMatch(p.toString()::endsWith))
+                            .filter(p -> SUPPORTED_BPMN_EXTENSIONS.stream().anyMatch(p.toString()::endsWith))
                             .map(Path::toFile).collect(Collectors.toList());
                     allProcesses.addAll(parseProcesses(files, true));
                 }
@@ -206,8 +185,7 @@ public class ProcessCodegen extends AbstractGenerator {
             Path srcPath = Paths.get(path.toString());
             try (Stream<Path> filesStream = Files.walk(srcPath)) {
                 List<File> files = filesStream
-                        .filter(p -> SUPPORTED_BPMN_EXTENSIONS.stream().anyMatch(p.toString()::endsWith)
-                                || SUPPORTED_SW_EXTENSIONS.keySet().stream().anyMatch(p.toString()::endsWith))
+                        .filter(p -> SUPPORTED_BPMN_EXTENSIONS.stream().anyMatch(p.toString()::endsWith))
                         .map(Path::toFile).collect(Collectors.toList());
                 allProcesses.addAll(parseProcesses(files, false));
             }
@@ -241,10 +219,6 @@ public class ProcessCodegen extends AbstractGenerator {
                 FileSystemResource r = new FileSystemResource(processSourceFile);
                 if (SUPPORTED_BPMN_EXTENSIONS.stream().anyMatch(processSourceFile.getPath()::endsWith)) {
                     processes.addAll(parseProcessFile(r));
-                } else {
-                    SUPPORTED_SW_EXTENSIONS.entrySet().stream()
-                            .filter(e -> processSourceFile.getPath().endsWith(e.getKey()))
-                            .forEach(e -> processes.add(parseWorkflowFile(r, e.getValue())));
                 }
                 if (processes.isEmpty()) {
                     throw new IllegalArgumentException(
@@ -255,18 +229,6 @@ public class ProcessCodegen extends AbstractGenerator {
             }
         }
         return processes;
-    }
-
-    private static Process parseWorkflowFile(Resource r, String parser) {
-        try {
-            ServerlessWorkflowParser workflowParser = new ServerlessWorkflowParser();
-            Process p = workflowParser.parse(r.getReader());
-            ((WorkflowProcess) p).getMetaData().put("IsServerlessWorkflow", true);
-            p.setResource(r);
-            return p;
-        } catch (IOException e) {
-            throw new ProcessParsingException("Could not parse file " + r.getSourcePath(), e);
-        }
     }
 
     private static Collection<? extends Process> parseProcessFile(Resource r) {
@@ -413,10 +375,6 @@ public class ProcessCodegen extends AbstractGenerator {
                 if (((SubProcessNode) sp).getProcessVersion() != null) {
                     processId += "_" + ((SubProcessNode) sp).getProcessVersion();
                 }
-
-                WorkflowProcess sprocess = processes.get(processId);
-
-                ((SubProcessNode) sp).setMetaData("serverless", ProcessToExecModelGenerator.isServerlessWorkflow(sprocess));
             });
 
             ProcessExecutableModelGenerator execModelGen = new ProcessExecutableModelGenerator(entry.getValue(),

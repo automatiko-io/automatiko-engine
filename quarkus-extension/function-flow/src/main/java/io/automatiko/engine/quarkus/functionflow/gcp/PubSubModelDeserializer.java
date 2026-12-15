@@ -1,18 +1,18 @@
 package io.automatiko.engine.quarkus.functionflow.gcp;
 
-import java.io.IOException;
-import java.lang.annotation.Annotation;
 import java.util.Base64;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.deser.std.StdDeserializer;
-import com.fasterxml.jackson.databind.introspect.Annotated;
-import com.fasterxml.jackson.databind.introspect.JacksonAnnotationIntrospector;
+import tools.jackson.core.JsonParser;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.cfg.MapperConfig;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.deser.std.StdDeserializer;
+import tools.jackson.databind.introspect.Annotated;
+import tools.jackson.databind.introspect.JacksonAnnotationIntrospector;
 
 import io.automatiko.engine.api.Model;
 
@@ -23,7 +23,7 @@ import io.automatiko.engine.api.Model;
 public abstract class PubSubModelDeserializer extends StdDeserializer<Model> {
 
     private static final long serialVersionUID = -6018654702544218753L;
-    private ObjectMapper mapper = new ObjectMapper().setAnnotationIntrospector(IGNORE_DESERIALIZE_ANNOTATIONS);
+    private ObjectMapper mapper = JsonMapper.builder().annotationIntrospector(IGNORE_DESERIALIZE_ANNOTATIONS).build();
 
     public PubSubModelDeserializer() {
         this(null);
@@ -36,8 +36,8 @@ public abstract class PubSubModelDeserializer extends StdDeserializer<Model> {
     protected abstract Class<? extends Model> type() throws Exception;
 
     @Override
-    public Model deserialize(JsonParser p, DeserializationContext ctxt) throws IOException, JsonProcessingException {
-        JsonNode node = p.getCodec().readTree(p);
+    public Model deserialize(JsonParser p, DeserializationContext ctxt) throws JacksonException {
+        JsonNode node = ctxt.readTree(p);
 
         if (node.has("message")) {
             String data = node.get("message").get("data").asText();
@@ -67,11 +67,12 @@ public abstract class PubSubModelDeserializer extends StdDeserializer<Model> {
         private static final long serialVersionUID = -6870427120397562167L;
 
         @Override
-        protected <A extends Annotation> A _findAnnotation(final Annotated annotated, final Class<A> annoClass) {
-            if (!annotated.hasAnnotation(JsonDeserialize.class)) {
-                return super._findAnnotation(annotated, annoClass);
+        public Object findDeserializer(MapperConfig<?> config, Annotated annotated) {
+            // ignore @JsonDeserialize on the model itself to avoid recursive use of this deserializer
+            if (annotated.hasAnnotation(JsonDeserialize.class)) {
+                return null;
             }
-            return null;
+            return super.findDeserializer(config, annotated);
         }
     };
 

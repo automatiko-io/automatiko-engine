@@ -35,7 +35,7 @@ public class GcpPubSubModelAugmentor implements Consumer<CompilationUnit> {
         ClassOrInterfaceDeclaration deserializerClass = compilationUnit.findFirst(ClassOrInterfaceDeclaration.class).get();
         deserializerClass.setName(modelClass.getName() + "Deserializer");
 
-        modelClass.addAnnotation(new NormalAnnotationExpr(new Name("com.fasterxml.jackson.databind.annotation.JsonDeserialize"),
+        modelClass.addAnnotation(new NormalAnnotationExpr(new Name("tools.jackson.databind.annotation.JsonDeserialize"),
                 NodeList.nodeList(new MemberValuePair("using",
                         new NameExpr(deserializerClass.getNameAsString() + ".class")))));
 

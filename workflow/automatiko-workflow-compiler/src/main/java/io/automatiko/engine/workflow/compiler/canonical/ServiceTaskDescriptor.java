@@ -69,13 +69,10 @@ public class ServiceTaskDescriptor {
 
     private OpenAPIMetaData openapi;
 
-    private boolean isServerlessWorkflow;
-
     private List<Class<?>> opTypes = Collections.emptyList();
 
     ServiceTaskDescriptor(WorkflowProcess process, WorkItemNode workItemNode, ClassLoader contextClassLoader) {
         this.workItemNode = workItemNode;
-        this.isServerlessWorkflow = process.getMetaData().containsKey("IsServerlessWorkflow");
         interfaceName = (String) workItemNode.getWork().getParameter("Interface");
         operationName = (String) workItemNode.getWork().getParameter("Operation");
 
@@ -235,21 +232,8 @@ public class ServiceTaskDescriptor {
             MethodCallExpr getParamMethod = new MethodCallExpr(new NameExpr("workItem"), "getParameter")
                     .addArgument(new StringLiteralExpr(paramEntry.getKey()));
 
-            if (isServerlessWorkflow) {
-                String paramType = opTypes.size() > counter ? opTypes.get(counter).getCanonicalName() : paramEntry.getValue();
-
-                MethodCallExpr extractValueMethod = new MethodCallExpr(
-                        new NameExpr("io.automatiko.engine.workflow.json.ValueExtractor"), "extract")
-                                .addArgument(getParamMethod)
-                                .addArgument(new NameExpr(paramType + ".class"));
-                callService
-                        .addArgument(
-                                new CastExpr(new ClassOrInterfaceType(null, paramType), extractValueMethod));
-
-            } else {
-                callService
-                        .addArgument(new CastExpr(new ClassOrInterfaceType(null, paramEntry.getValue()), getParamMethod));
-            }
+            callService
+                    .addArgument(new CastExpr(new ClassOrInterfaceType(null, paramEntry.getValue()), getParamMethod));
             counter++;
         }
         MethodCallExpr completeWorkItem = completeWorkItem(executeWorkItemBody, callService);

@@ -46,10 +46,6 @@
       <artifactId>automatiko-workflow-bpmn2</artifactId>
     </dependency>
     <dependency>
-      <groupId>io.automatiko.workflow</groupId>
-      <artifactId>automatiko-workflow-serverless</artifactId>
-    </dependency>
-    <dependency>
       <groupId>io.automatiko.quarkus</groupId>
       <artifactId>automatiko-common</artifactId>
     </dependency>

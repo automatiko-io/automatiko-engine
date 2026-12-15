@@ -154,7 +154,7 @@ public class MessageProducerGenerator {
             context.setApplicationProperty(OUTGOING_PROP_PREFIX + sanitizedName + ".group.id",
                     classPrefix + "-consumer");
             context.setApplicationProperty("quarkus.automatiko.messaging.as-cloudevents",
-                    isServerlessProcess() ? "true" : "false");
+                    "false");
             context.addInstruction(
                     "Properties for Apache Kafka based message event '" + trigger.getDescription() + "'");
             context.addInstruction(
@@ -177,7 +177,7 @@ public class MessageProducerGenerator {
 
             context.setApplicationProperty(OUTGOING_PROP_PREFIX + sanitizedName + ".destination", sanitizedName.toUpperCase());
             context.setApplicationProperty("quarkus.automatiko.messaging.as-cloudevents",
-                    isServerlessProcess() ? "true" : "false");
+                    "false");
             context.addInstruction(
                     "Properties for JMS based message event '" + trigger.getDescription() + "'");
             context.addInstruction("\t'" + OUTGOING_PROP_PREFIX + sanitizedName
@@ -189,7 +189,7 @@ public class MessageProducerGenerator {
             context.setApplicationProperty(OUTGOING_PROP_PREFIX + sanitizedName + ".merge", "true");
             context.setApplicationProperty(OUTGOING_PROP_PREFIX + sanitizedName + ".address", sanitizedName.toUpperCase());
             context.setApplicationProperty("quarkus.automatiko.messaging.as-cloudevents",
-                    isServerlessProcess() ? "true" : "false");
+                    "false");
             context.addInstruction(
                     "Properties for AMQP based message event '" + trigger.getDescription() + "'");
             context.addInstruction("\t'" + OUTGOING_PROP_PREFIX + sanitizedName
@@ -205,7 +205,7 @@ public class MessageProducerGenerator {
             //                    "io.quarkus.reactivemessaging.http.runtime.serializers.StringSerializer");
             context.setApplicationProperty(OUTGOING_PROP_PREFIX + sanitizedName + ".method", "POST");
             context.setApplicationProperty("quarkus.automatiko.messaging.as-cloudevents",
-                    isServerlessProcess() ? "true" : "false");
+                    "false");
             context.addInstruction(
                     "Properties for HTTP based message event '" + trigger.getDescription() + "'");
             context.addInstruction("\t'" + OUTGOING_PROP_PREFIX + sanitizedName
@@ -227,7 +227,7 @@ public class MessageProducerGenerator {
             context.setApplicationProperty(OUTGOING_PROP_PREFIX + sanitizedName + ".schema",
                     "STRING");
             context.setApplicationProperty("quarkus.automatiko.messaging.as-cloudevents",
-                    isServerlessProcess() ? "true" : "false");
+                    "false");
             context.addInstruction(
                     "Properties for Apache Pulsar based message event '" + trigger.getDescription() + "'");
             context.addInstruction(
@@ -245,7 +245,7 @@ public class MessageProducerGenerator {
             context.setApplicationProperty(OUTGOING_PROP_PREFIX + sanitizedName + ".default-routing-key",
                     "${" + OUTGOING_PROP_PREFIX + sanitizedName + ".queue.name" + "}");
             context.setApplicationProperty("quarkus.automatiko.messaging.as-cloudevents",
-                    isServerlessProcess() ? "true" : "false");
+                    "false");
             context.addInstruction(
                     "Properties for RabbitMQ based message event '" + trigger.getDescription() + "'");
             context.addInstruction("\t'" + OUTGOING_PROP_PREFIX + sanitizedName
@@ -792,10 +792,6 @@ public class MessageProducerGenerator {
         template.getMembers().sort(new BodyDeclarationComparator());
         ImportsOrganizer.organize(clazz);
         return clazz.toString();
-    }
-
-    private boolean isServerlessProcess() {
-        return (boolean) process.getMetaData().getOrDefault("IsServerlessWorkflow", false);
     }
 
 }
