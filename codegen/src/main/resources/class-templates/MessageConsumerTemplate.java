@@ -16,8 +16,9 @@ import io.automatiko.engine.workflow.Sig;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.util.StdDateFormat;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.util.StdDateFormat;
 
 import org.eclipse.microprofile.reactive.messaging.Message;
 
@@ -33,11 +34,9 @@ public class $Type$MessageConsumer {
     Optional<Boolean> useCloudEvents = Optional.of(false);
   
     
-    private ObjectMapper json = new ObjectMapper();
-
-    {
-        json.setDateFormat(new StdDateFormat().withColonInTimeZone(true).withTimeZone(TimeZone.getDefault()));
-    }
+    private ObjectMapper json = JsonMapper.builder()
+            .defaultDateFormat(new StdDateFormat().withColonInTimeZone(true).withTimeZone(TimeZone.getDefault()))
+            .build();
 
     public void configure() {
 

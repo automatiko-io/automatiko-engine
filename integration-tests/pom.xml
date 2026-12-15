@@ -24,7 +24,6 @@
     <module>automatiko-kafka</module>
     <module>automatiko-decision</module>
     <module>automatiko-rest</module>
-    <module>automatiko-sw-rest</module>
     <module>automatiko-subprocess</module>
     <module>automatiko-timer</module>
     <module>automatiko-db</module>

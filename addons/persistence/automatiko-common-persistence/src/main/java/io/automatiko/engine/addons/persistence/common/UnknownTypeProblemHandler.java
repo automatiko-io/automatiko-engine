@@ -12,11 +12,11 @@ import java.util.Properties;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JavaType;
-import com.fasterxml.jackson.databind.deser.DeserializationProblemHandler;
-import com.fasterxml.jackson.databind.jsontype.TypeIdResolver;
-import com.fasterxml.jackson.databind.type.TypeFactory;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.JavaType;
+import tools.jackson.databind.deser.DeserializationProblemHandler;
+import tools.jackson.databind.jsontype.TypeIdResolver;
+import tools.jackson.core.JacksonException;
 
 public class UnknownTypeProblemHandler extends DeserializationProblemHandler {
 
@@ -54,10 +54,10 @@ public class UnknownTypeProblemHandler extends DeserializationProblemHandler {
 
     @Override
     public JavaType handleUnknownTypeId(DeserializationContext ctxt, JavaType baseType, String subTypeId,
-            TypeIdResolver idResolver, String failureMsg) throws IOException {
+            TypeIdResolver idResolver, String failureMsg) throws JacksonException {
         if (unknownTypesMapping.containsKey(subTypeId)) {
 
-            return TypeFactory.defaultInstance().constructType(unknownTypesMapping.get(subTypeId));
+            return ctxt.constructType(unknownTypesMapping.get(subTypeId));
         }
         return super.handleUnknownTypeId(ctxt, baseType, subTypeId, idResolver, failureMsg);
     }

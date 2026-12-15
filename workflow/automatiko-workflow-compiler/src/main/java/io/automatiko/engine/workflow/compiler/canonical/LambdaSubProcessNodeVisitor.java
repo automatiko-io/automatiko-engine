@@ -119,117 +119,32 @@ public class LambdaSubProcessNodeVisitor extends AbstractNodeVisitor<SubProcessN
         BlockStmt actionBody = new BlockStmt();
         actionBody.addStatement(subProcessModel.newInstance("model"));
 
-        // checks if this (parent) process is serverless
-        boolean isServerless = ProcessToExecModelGenerator.isServerlessWorkflow(process);
-        // checks if the process to be called (child) is serverless
-        boolean isServerlessSP = (boolean) subProcessNode.getMetaData().getOrDefault("serverless", false);
+        for (Map.Entry<String, String> e : subProcessNode.getInMappings().entrySet()) {
+            // check if given mapping is an expression
+            Matcher matcher = PatternConstants.PARAMETER_MATCHER.matcher(e.getValue());
+            if (matcher.find()) {
 
-        if (isServerlessSP) {
+                String expression = matcher.group(1);
+                String topLevelVariable = expression.split("\\.")[0];
+                Variable v = variableScope.findVariable(topLevelVariable);
 
-            if (isServerless) {
-                for (Map.Entry<String, String> e : subProcessNode.getInMappings().entrySet()) {
-                    // check if given mapping is an expression
-                    Matcher matcher = PatternConstants.PARAMETER_MATCHER.matcher(e.getValue());
-                    if (matcher.find()) {
-
-                        String expression = matcher.group(1);
-                        String topLevelVariable = expression.split("\\.")[0];
-                        Variable v = variableScope.findVariable(topLevelVariable);
-
-                        if (v != null && actionBody.findFirst(VariableDeclarationExpr.class,
-                                vd -> vd.getVariable(0).getNameAsString().equals(v.getSanitizedName())).isEmpty()) {
-                            actionBody.addStatement(makeAssignment(v));
-                        } else {
-                            expression = expression.replace("\\\"", "\"");
-                        }
-                        actionBody.addStatement(
-                                subProcessModel.callSetter("model", e.getKey(), dotNotationToGetExpression(expression)));
-                    } else {
-
-                        Variable v = variableScope.findVariable(e.getValue());
-                        if (v != null) {
-                            if (actionBody.findFirst(VariableDeclarationExpr.class,
-                                    vd -> vd.getVariable(0).getNameAsString().equals(v.getSanitizedName())).isEmpty()) {
-                                actionBody.addStatement(makeAssignment(v));
-                            }
-                            actionBody.addStatement(subProcessModel.callSetter("model", e.getKey(), e.getValue()));
-                        }
-                    }
+                if (v != null && actionBody.findFirst(VariableDeclarationExpr.class,
+                        vd -> vd.getVariable(0).getNameAsString().equals(v.getSanitizedName())).isEmpty()) {
+                    actionBody.addStatement(makeAssignment(v));
+                } else {
+                    expression = expression.replace("\\\"", "\"");
                 }
+                actionBody.addStatement(
+                        subProcessModel.callSetter("model", e.getKey(), dotNotationToGetExpression(expression)));
             } else {
 
-                for (Map.Entry<String, String> e : subProcessNode.getInMappings().entrySet()) {
-                    // check if given mapping is an expression
-                    Matcher matcher = PatternConstants.PARAMETER_MATCHER.matcher(e.getValue());
-                    if (matcher.find()) {
-
-                        String expression = matcher.group(1);
-                        String topLevelVariable = expression.split("\\.")[0];
-                        Variable v = variableScope.findVariable(topLevelVariable);
-
-                        if (v != null && actionBody.findFirst(VariableDeclarationExpr.class,
-                                vd -> vd.getVariable(0).getNameAsString().equals(v.getSanitizedName())).isEmpty()) {
-                            actionBody.addStatement(makeAssignment(v));
-                        } else {
-                            expression = expression.replace("\\\"", "\"");
-                        }
-                        actionBody.addStatement(new MethodCallExpr(new NameExpr("model"), "addWorkflowdata")
-                                .addArgument(new StringLiteralExpr(e.getKey()))
-                                .addArgument(new MethodCallExpr(null, "toJsonNode")
-                                        .addArgument(dotNotationToGetExpression(expression))));
-
-                    } else {
-
-                        Variable v = variableScope.findVariable(e.getValue());
-                        if (v != null) {
-                            if (actionBody.findFirst(VariableDeclarationExpr.class,
-                                    vd -> vd.getVariable(0).getNameAsString().equals(v.getSanitizedName())).isEmpty()) {
-                                actionBody.addStatement(makeAssignment(v));
-                            }
-
-                            actionBody.addStatement(new MethodCallExpr(new NameExpr("model"), "addWorkflowdata")
-                                    .addArgument(new StringLiteralExpr(e.getKey()))
-                                    .addArgument(new MethodCallExpr(null, "toJsonNode")
-                                            .addArgument(new NameExpr(e.getValue()))));
-                        }
+                Variable v = variableScope.findVariable(e.getValue());
+                if (v != null) {
+                    if (actionBody.findFirst(VariableDeclarationExpr.class,
+                            vd -> vd.getVariable(0).getNameAsString().equals(v.getSanitizedName())).isEmpty()) {
+                        actionBody.addStatement(makeAssignment(v));
                     }
-                }
-            }
-        } else {
-            if (isServerless) {
-
-                actionBody.addStatement(new MethodCallExpr(null, "convertData")
-                        .addArgument(new MethodCallExpr(new NameExpr(KCONTEXT_VAR), "getVariables"))
-                        .addArgument(new NameExpr("model")));
-            } else {
-                for (Map.Entry<String, String> e : subProcessNode.getInMappings().entrySet()) {
-                    // check if given mapping is an expression
-                    Matcher matcher = PatternConstants.PARAMETER_MATCHER.matcher(e.getValue());
-                    if (matcher.find()) {
-
-                        String expression = matcher.group(1);
-                        String topLevelVariable = expression.split("\\.")[0];
-                        Variable v = variableScope.findVariable(topLevelVariable);
-
-                        if (v != null && actionBody.findFirst(VariableDeclarationExpr.class,
-                                vd -> vd.getVariable(0).getNameAsString().equals(v.getSanitizedName())).isEmpty()) {
-                            actionBody.addStatement(makeAssignment(v));
-                        } else {
-                            expression = expression.replace("\\\"", "\"");
-                        }
-                        actionBody.addStatement(
-                                subProcessModel.callSetter("model", e.getKey(), dotNotationToGetExpression(expression)));
-                    } else {
-
-                        Variable v = variableScope.findVariable(e.getValue());
-                        if (v != null) {
-                            if (actionBody.findFirst(VariableDeclarationExpr.class,
-                                    vd -> vd.getVariable(0).getNameAsString().equals(v.getSanitizedName())).isEmpty()) {
-                                actionBody.addStatement(makeAssignment(v));
-                            }
-                            actionBody.addStatement(subProcessModel.callSetter("model", e.getKey(), e.getValue()));
-                        }
-                    }
+                    actionBody.addStatement(subProcessModel.callSetter("model", e.getKey(), e.getValue()));
                 }
             }
         }
@@ -310,112 +225,34 @@ public class LambdaSubProcessNodeVisitor extends AbstractNodeVisitor<SubProcessN
 
     private BlockStmt unbind(VariableScope variableScope, SubProcessNode subProcessNode, WorkflowProcess process) {
         BlockStmt stmts = new BlockStmt();
-        // checks if this (parent) process is serverless
-        boolean isServerless = ProcessToExecModelGenerator.isServerlessWorkflow(process);
-        // checks if the process to be called (child) is serverless
-        boolean isServerlessSP = (boolean) subProcessNode.getMetaData().getOrDefault("serverless", false);
+        for (Map.Entry<String, String> e : subProcessNode.getOutMappings().entrySet()) {
 
-        if (isServerlessSP) {
-            if (isServerless) {
-                for (Map.Entry<String, String> e : subProcessNode.getOutMappings().entrySet()) {
+            // check if given mapping is an expression
+            Matcher matcher = PatternConstants.PARAMETER_MATCHER.matcher(e.getValue());
+            if (matcher.find()) {
 
-                    // check if given mapping is an expression
-                    Matcher matcher = PatternConstants.PARAMETER_MATCHER.matcher(e.getValue());
-                    if (matcher.find()) {
+                String expression = matcher.group(1);
+                String topLevelVariable = VariableUtil.nameFromDotNotation(expression);
+                Map<String, String> dataOutputs = (Map<String, String>) subProcessNode.getMetaData("BPMN.OutputTypes");
+                Variable variable = new Variable();
+                variable.setName(topLevelVariable);
+                variable.setType(
+                        new ObjectDataType(constructClass(dataOutputs.get(e.getKey())), dataOutputs.get(e.getKey())));
 
-                        String expression = matcher.group(1);
-                        String topLevelVariable = VariableUtil.nameFromDotNotation(expression);
-                        Map<String, String> dataOutputs = (Map<String, String>) subProcessNode.getMetaData("BPMN.OutputTypes");
-                        Variable variable = new Variable();
-                        variable.setName(topLevelVariable);
-                        variable.setType(
-                                new ObjectDataType(constructClass(dataOutputs.get(e.getKey())), dataOutputs.get(e.getKey())));
+                stmts.addStatement(makeAssignment(variableScope.findVariable(topLevelVariable)));
+                stmts.addStatement(makeAssignmentFromModel(variable, e.getKey()));
 
-                        stmts.addStatement(makeAssignment(variableScope.findVariable(topLevelVariable)));
-                        stmts.addStatement(makeAssignmentFromModel(variable, e.getKey()));
+                stmts.addStatement(VariableUtil.transformDotNotation(expression, e.getKey()) + ";");
 
-                        stmts.addStatement(VariableUtil.transformDotNotation(expression, e.getKey()) + ";");
-
-                        stmts.addStatement(new MethodCallExpr().setScope(new NameExpr(KCONTEXT_VAR)).setName("setVariable")
-                                .addArgument(new StringLiteralExpr(topLevelVariable)).addArgument(topLevelVariable));
-                    } else {
-
-                        stmts.addStatement(makeAssignmentFromModel(variableScope.findVariable(e.getValue()), e.getKey()));
-                        stmts.addStatement(new MethodCallExpr().setScope(new NameExpr(KCONTEXT_VAR)).setName("setVariable")
-                                .addArgument(new StringLiteralExpr(e.getValue())).addArgument(e.getKey()));
-                    }
-
-                }
+                stmts.addStatement(new MethodCallExpr().setScope(new NameExpr(KCONTEXT_VAR)).setName("setVariable")
+                        .addArgument(new StringLiteralExpr(topLevelVariable)).addArgument(topLevelVariable));
             } else {
-                for (Map.Entry<String, String> e : subProcessNode.getOutMappings().entrySet()) {
 
-                    // check if given mapping is an expression
-                    Matcher matcher = PatternConstants.PARAMETER_MATCHER.matcher(e.getValue());
-                    if (matcher.find()) {
-
-                        String expression = matcher.group(1);
-                        String topLevelVariable = VariableUtil.nameFromDotNotation(expression);
-                        Map<String, String> dataOutputs = (Map<String, String>) subProcessNode.getMetaData("BPMN.OutputTypes");
-                        Variable variable = new Variable();
-                        variable.setName(topLevelVariable);
-                        variable.setType(
-                                new ObjectDataType(constructClass(dataOutputs.get(e.getKey())), dataOutputs.get(e.getKey())));
-
-                        stmts.addStatement(makeAssignment(variableScope.findVariable(topLevelVariable)));
-                        stmts.addStatement(makeAssignmentFromJsonModel(variable, e.getKey()));
-
-                        stmts.addStatement(VariableUtil.transformDotNotation(expression, e.getKey()) + ";");
-
-                        stmts.addStatement(new MethodCallExpr().setScope(new NameExpr(KCONTEXT_VAR)).setName("setVariable")
-                                .addArgument(new StringLiteralExpr(topLevelVariable)).addArgument(topLevelVariable));
-                    } else {
-
-                        stmts.addStatement(makeAssignmentFromJsonModel(variableScope.findVariable(e.getValue()), e.getKey()));
-                        stmts.addStatement(new MethodCallExpr().setScope(new NameExpr(KCONTEXT_VAR)).setName("setVariable")
-                                .addArgument(new StringLiteralExpr(e.getValue())).addArgument(e.getKey()));
-                    }
-
-                }
-
+                stmts.addStatement(makeAssignmentFromModel(variableScope.findVariable(e.getValue()), e.getKey()));
+                stmts.addStatement(new MethodCallExpr().setScope(new NameExpr(KCONTEXT_VAR)).setName("setVariable")
+                        .addArgument(new StringLiteralExpr(e.getValue())).addArgument(e.getKey()));
             }
 
-        } else {
-
-            if (isServerless) {
-                stmts.addStatement(new MethodCallExpr(null, "copyData")
-                        .addArgument(new MethodCallExpr(new NameExpr("model"), "toMap"))
-                        .addArgument(new NameExpr(KCONTEXT_VAR)));
-            } else {
-                for (Map.Entry<String, String> e : subProcessNode.getOutMappings().entrySet()) {
-
-                    // check if given mapping is an expression
-                    Matcher matcher = PatternConstants.PARAMETER_MATCHER.matcher(e.getValue());
-                    if (matcher.find()) {
-
-                        String expression = matcher.group(1);
-                        String topLevelVariable = VariableUtil.nameFromDotNotation(expression);
-                        Map<String, String> dataOutputs = (Map<String, String>) subProcessNode.getMetaData("BPMN.OutputTypes");
-                        Variable variable = new Variable();
-                        variable.setName(topLevelVariable);
-                        variable.setType(
-                                new ObjectDataType(constructClass(dataOutputs.get(e.getKey())), dataOutputs.get(e.getKey())));
-
-                        stmts.addStatement(makeAssignment(variableScope.findVariable(topLevelVariable)));
-                        stmts.addStatement(makeAssignmentFromModel(variable, e.getKey()));
-
-                        stmts.addStatement(VariableUtil.transformDotNotation(expression, e.getKey()) + ";");
-
-                        stmts.addStatement(new MethodCallExpr().setScope(new NameExpr(KCONTEXT_VAR)).setName("setVariable")
-                                .addArgument(new StringLiteralExpr(topLevelVariable)).addArgument(topLevelVariable));
-                    } else {
-
-                        stmts.addStatement(makeAssignmentFromModel(variableScope.findVariable(e.getValue()), e.getKey()));
-                        stmts.addStatement(new MethodCallExpr().setScope(new NameExpr(KCONTEXT_VAR)).setName("setVariable")
-                                .addArgument(new StringLiteralExpr(e.getValue())).addArgument(e.getKey()));
-                    }
-
-                }
-            }
         }
 
         return stmts;

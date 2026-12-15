@@ -1,13 +1,12 @@
 package io.automatiko.addons.usertasks.index.fs;
 
 import com.fasterxml.jackson.annotation.JsonTypeInfo.As;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.ObjectMapper.DefaultTyping;
-import com.fasterxml.jackson.databind.jsontype.BasicPolymorphicTypeValidator;
-import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import com.fasterxml.jackson.module.paramnames.ParameterNamesModule;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.jsontype.BasicPolymorphicTypeValidator;
+
+import io.automatiko.engine.workflow.json.EverythingTypeResolverBuilder;
 import com.googlecode.cqengine.persistence.support.serialization.PersistenceConfig;
 import com.googlecode.cqengine.persistence.support.serialization.PojoSerializer;
 
@@ -24,15 +23,11 @@ public class JacksonSerializer implements PojoSerializer<CQEngineUserTaskInfo> {
 
     public JacksonSerializer() {
 
-        this.mapper = new ObjectMapper();
-
-        mapper.activateDefaultTyping(
-                BasicPolymorphicTypeValidator.builder().allowIfSubType(Object.class).build(), DefaultTyping.EVERYTHING,
-                As.PROPERTY);
-
-        mapper.registerModule(new ParameterNamesModule())
-                .registerModule(new Jdk8Module())
-                .registerModule(new JavaTimeModule());
+        // Jackson 2 defaults keep the index format compatible with data stored by earlier versions
+        this.mapper = JsonMapper.builderWithJackson2Defaults()
+                .setDefaultTyping(new EverythingTypeResolverBuilder(
+                        BasicPolymorphicTypeValidator.builder().allowIfSubType(Object.class).build(), As.PROPERTY))
+                .build();
     }
 
     @Override
@@ -40,7 +35,7 @@ public class JacksonSerializer implements PojoSerializer<CQEngineUserTaskInfo> {
 
         try {
             return mapper.writeValueAsBytes(object);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new RuntimeException(e);
         }
     }

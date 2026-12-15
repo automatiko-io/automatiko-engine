@@ -109,39 +109,22 @@ public class OpenAPIClientGenerator {
                 if (!openApiMetadata.operations().contains(codegenOperation.operationId)) {
                     it.remove();
                 } else {
-                    if (isServerlessWorkflow()) {
-                        codegenOperation.allParams.forEach(p -> {
-                            if (isServerlessWorkflow() && p.isBodyParam) {
-                                p.dataType = "com.fasterxml.jackson.databind.JsonNode";
-                            } else {
-
-                                if (!context.getBuildContext()
-                                        .hasClassAvailable("io.automatiko.engine.app.rest.model." + p.dataType)) {
-                                    usedTypes.add("io.automatiko.engine.app.rest.model." + p.dataType);
-                                }
-                            }
-                        });
-
-                        codegenOperation.returnType = "com.fasterxml.jackson.databind.JsonNode";
-
-                    } else {
-                        codegenOperation.allParams.forEach(p -> {
-                            if (!context.getBuildContext()
-                                    .hasClassAvailable("io.automatiko.engine.app.rest.model." + p.dataType)) {
-                                usedTypes.add("io.automatiko.engine.app.rest.model." + p.dataType);
-                            }
-                        });
+                    codegenOperation.allParams.forEach(p -> {
                         if (!context.getBuildContext()
-                                .hasClassAvailable("io.automatiko.engine.app.rest.model." + codegenOperation.returnType)) {
-                            usedTypes.add("io.automatiko.engine.app.rest.model." + codegenOperation.returnType);
+                                .hasClassAvailable("io.automatiko.engine.app.rest.model." + p.dataType)) {
+                            usedTypes.add("io.automatiko.engine.app.rest.model." + p.dataType);
                         }
-                        if (openApiMetadata.hasParameter(codegenOperation.operationId, "mode", "async")) {
-                            if (codegenOperation.returnType != null && !codegenOperation.returnType.equalsIgnoreCase("void")) {
-                                codegenOperation.returnType = "io.smallrye.mutiny.Uni<" + codegenOperation.returnType + ">";
-                            } else if (codegenOperation.returnType != null
-                                    && codegenOperation.returnType.equalsIgnoreCase("void")) {
-                                codegenOperation.returnType = "io.smallrye.mutiny.Uni<Void>";
-                            }
+                    });
+                    if (!context.getBuildContext()
+                            .hasClassAvailable("io.automatiko.engine.app.rest.model." + codegenOperation.returnType)) {
+                        usedTypes.add("io.automatiko.engine.app.rest.model." + codegenOperation.returnType);
+                    }
+                    if (openApiMetadata.hasParameter(codegenOperation.operationId, "mode", "async")) {
+                        if (codegenOperation.returnType != null && !codegenOperation.returnType.equalsIgnoreCase("void")) {
+                            codegenOperation.returnType = "io.smallrye.mutiny.Uni<" + codegenOperation.returnType + ">";
+                        } else if (codegenOperation.returnType != null
+                                && codegenOperation.returnType.equalsIgnoreCase("void")) {
+                            codegenOperation.returnType = "io.smallrye.mutiny.Uni<Void>";
                         }
                     }
                 }
@@ -282,11 +265,11 @@ public class OpenAPIClientGenerator {
                                             .parse(contents);
                                     ClassOrInterfaceDeclaration template = unit.findFirst(ClassOrInterfaceDeclaration.class)
                                             .get();
-                                    if (!isServerlessWorkflow() && unit.getPackageDeclaration().get().getNameAsString()
+                                    if (unit.getPackageDeclaration().get().getNameAsString()
                                             .equals("io.automatiko.engine.app.rest")) {
                                         // add wildcard import to all model classes generated
                                         unit.addImport("io.automatiko.engine.app.rest.model.*");
-                                    } else if (!isServerlessWorkflow() && unit.getPackageDeclaration().get().getNameAsString()
+                                    } else if (unit.getPackageDeclaration().get().getNameAsString()
                                             .equals("io.automatiko.engine.app.rest.model")) {
                                         // find all import definitions that reference other model classes and add them to used types
                                         unit.getImports().stream()
@@ -441,14 +424,6 @@ public class OpenAPIClientGenerator {
         } else if (!resourceClazzName.equals(other.resourceClazzName))
             return false;
         return true;
-    }
-
-    protected boolean isServerlessWorkflow() {
-
-        return ProcessCodegen.SUPPORTED_SW_EXTENSIONS.keySet().stream()
-                .filter(ext -> process.getResource() != null && process.getResource().getSourcePath().endsWith(ext)).findAny()
-                .isPresent();
-
     }
 
 }

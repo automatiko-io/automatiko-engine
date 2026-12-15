@@ -20,8 +20,8 @@ import io.automatiko.engine.workflow.process.instance.impl.WorkflowProcessInstan
 import io.automatiko.engine.api.audit.AuditEntry;
 import io.automatiko.engine.api.event.DataEvent;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.util.StdDateFormat;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.util.StdDateFormat;
 
 import org.eclipse.microprofile.reactive.messaging.Message;
 import org.slf4j.Logger;

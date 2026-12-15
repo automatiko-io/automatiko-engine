@@ -11,18 +11,15 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.fasterxml.jackson.annotation.JsonTypeInfo.As;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.ObjectMapper.DefaultTyping;
-import com.fasterxml.jackson.databind.jsontype.BasicPolymorphicTypeValidator;
-import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import com.fasterxml.jackson.module.paramnames.ParameterNamesModule;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.jsontype.BasicPolymorphicTypeValidator;
+
+import io.automatiko.engine.workflow.json.EverythingTypeResolverBuilder;
 
 import io.automatiko.engine.api.marshalling.ObjectMarshallingStrategy;
 import io.automatiko.engine.api.workflow.Process;
-import io.automatiko.engine.workflow.AbstractProcess;
-import io.automatiko.engine.workflow.process.executable.core.ServerlessExecutableProcess;
 
 public class JacksonObjectMarshallingStrategy implements ObjectMarshallingStrategy {
 
@@ -30,29 +27,19 @@ public class JacksonObjectMarshallingStrategy implements ObjectMarshallingStrate
 
     protected ObjectMapper mapper;
 
-    private boolean usePolymorphic = true;
-
     public JacksonObjectMarshallingStrategy(Process<?> process) {
-        if (((AbstractProcess<?>) process).process() instanceof ServerlessExecutableProcess) {
-            this.usePolymorphic = false;
-        }
-        this.mapper = new ObjectMapper();
-        this.mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
-        if (usePolymorphic) {
-            mapper.activateDefaultTyping(
-                    BasicPolymorphicTypeValidator.builder().allowIfSubType(Object.class).build(), DefaultTyping.EVERYTHING,
-                    As.PROPERTY);
-        }
-        mapper.addHandler(new UnknownTypeProblemHandler());
-
-        mapper.registerModule(new ParameterNamesModule())
-                .registerModule(new Jdk8Module())
-                .registerModule(new JavaTimeModule());
+        // Jackson 2 defaults keep the persisted format compatible with data stored by earlier versions
+        JsonMapper.Builder builder = JsonMapper.builderWithJackson2Defaults()
+                .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+                .setDefaultTyping(new EverythingTypeResolverBuilder(
+                        BasicPolymorphicTypeValidator.builder().allowIfSubType(Object.class).build(), As.PROPERTY))
+                .addHandler(new UnknownTypeProblemHandler());
 
         ServiceLoader<ObjectMapperCustomizer> customizers = ServiceLoader.load(ObjectMapperCustomizer.class);
         for (ObjectMapperCustomizer customizer : customizers) {
-            customizer.customize(mapper);
+            customizer.customize(builder);
         }
+        this.mapper = builder.build();
     }
 
     @Override
@@ -71,11 +58,7 @@ public class JacksonObjectMarshallingStrategy implements ObjectMarshallingStrate
         if (object.length == 0) {
             return null;
         }
-        if (usePolymorphic) {
-            return mapper.readValue(log(object), Object.class);
-        } else {
-            return mapper.readTree(log(object));
-        }
+        return mapper.readValue(log(object), Object.class);
     }
 
     @Override

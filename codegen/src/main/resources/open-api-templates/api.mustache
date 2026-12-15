@@ -79,7 +79,7 @@ public {{#interfaceOnly}}interface{{/interfaceOnly}}{{^interfaceOnly}}class{{/in
         		scope,
         		is -> {
         			try {
-        				return new com.fasterxml.jackson.databind.ObjectMapper().readValue(is, java.util.Map.class);
+        				return new tools.jackson.databind.ObjectMapper().readValue(is, java.util.Map.class);
         			} catch (Exception e) {
         				throw new RuntimeException(e);
         			}

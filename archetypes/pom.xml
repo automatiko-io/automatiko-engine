@@ -13,7 +13,7 @@
   <description>Various Automatiko Engine Maven archetypes for project generation</description>
 
   <properties>
-    <maven.compiler.release>11</maven.compiler.release>
+    <maven.compiler.release>21</maven.compiler.release>
   </properties>
 
   <dependencyManagement>

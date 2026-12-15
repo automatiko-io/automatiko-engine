@@ -6,9 +6,7 @@ import java.util.Map;
 
 import io.automatiko.engine.api.definition.process.Process;
 import io.automatiko.engine.workflow.process.executable.core.ExecutableProcess;
-import io.automatiko.engine.workflow.process.executable.core.ServerlessExecutableProcess;
 import io.automatiko.engine.workflow.process.executable.instance.ExecutableProcessInstanceFactory;
-import io.automatiko.engine.workflow.process.executable.instance.ServerlessExecutableProcessInstanceFactory;
 
 public class ProcessInstanceFactoryRegistry {
 
@@ -21,7 +19,6 @@ public class ProcessInstanceFactoryRegistry {
 
         // hard wired nodes:
         register(ExecutableProcess.class, new ExecutableProcessInstanceFactory());
-        register(ServerlessExecutableProcess.class, new ServerlessExecutableProcessInstanceFactory());
     }
 
     public void register(Class<? extends Process> cls, ProcessInstanceFactory factory) {

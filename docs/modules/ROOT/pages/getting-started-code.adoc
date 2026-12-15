@@ -4,7 +4,7 @@
 
 
 Java DSL of Automatiko allows developers to define their workflows as Java code. This is another 
-alternative to BPMN (visual modeling) and Serverless Workflow (json and yaml). The main advantage is
+alternative to BPMN (visual modeling). The main advantage is
 that there is nothing else then regular IDE required. 
 
 Java DSL follows fluent API pattern to provide easy to write and easy to read domain specific language 

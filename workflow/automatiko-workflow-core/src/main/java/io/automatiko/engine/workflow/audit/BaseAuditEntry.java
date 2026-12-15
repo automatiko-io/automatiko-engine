@@ -6,11 +6,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import com.fasterxml.jackson.module.paramnames.ParameterNamesModule;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 import io.automatiko.engine.api.audit.AuditEntry;
 import io.automatiko.engine.api.auth.IdentityProvider;
@@ -22,9 +19,7 @@ import io.automatiko.engine.workflow.process.instance.impl.WorkflowProcessInstan
 
 public class BaseAuditEntry implements AuditEntry {
 
-    private static ObjectMapper MAPPER = new ObjectMapper().registerModule(new ParameterNamesModule())
-            .registerModule(new Jdk8Module())
-            .registerModule(new JavaTimeModule());
+    private static ObjectMapper MAPPER = new ObjectMapper();
 
     private Type type;
 
@@ -48,7 +43,7 @@ public class BaseAuditEntry implements AuditEntry {
     public String toJsonString() {
         try {
             return MAPPER.writeValueAsString(items);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new RuntimeException("Unable to create JSON represantation of audit entry", e);
         }
     }

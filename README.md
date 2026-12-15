@@ -17,10 +17,6 @@ By "well established and known languages" Automatiko means:
 - BPMN2 (Business Process Modeling and Notation)
 - DMN (Decision Modeling and Notation)
 
-In addition to these already known in the market, a relatively new player is also supported in Automatiko:
-
-- Serverless Workflow (a Cloud Native Computing Foundation project)
-
 Automatiko promotes the above mentioned languages as programming languages that can be used to build production ready services. It takes advantage of various constructs of these languages to provide services that are:
 
 - self described

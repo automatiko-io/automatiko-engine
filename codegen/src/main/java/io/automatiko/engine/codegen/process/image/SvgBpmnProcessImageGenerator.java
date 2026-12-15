@@ -27,7 +27,6 @@ import java.util.stream.Stream;
 import javax.imageio.ImageIO;
 import javax.swing.SwingConstants;
 
-import org.apache.commons.collections.map.HashedMap;
 import org.jfree.svg.SVGGraphics2D;
 import org.jfree.svg.SVGHints;
 import org.jfree.svg.ViewBox;
@@ -74,7 +73,7 @@ public class SvgBpmnProcessImageGenerator implements SvgProcessImageGenerator {
     private static final Logger LOGGER = LoggerFactory.getLogger(SvgBpmnProcessImageGenerator.class);
 
     @SuppressWarnings({ "unchecked", "serial" })
-    private static Map<Class<?>, Integer> WIDTHS = new HashedMap() {
+    private static Map<Class<?>, Integer> WIDTHS = new HashMap<Class<?>, Integer>() {
         {
             put(StartNode.class, 50);
             put(EndNode.class, 50);
@@ -88,7 +87,7 @@ public class SvgBpmnProcessImageGenerator implements SvgProcessImageGenerator {
     };
 
     @SuppressWarnings({ "unchecked", "serial" })
-    private static Map<Class<?>, Integer> HEIGHTS = new HashedMap() {
+    private static Map<Class<?>, Integer> HEIGHTS = new HashMap<Class<?>, Integer>() {
         {
             put(StartNode.class, 50);
             put(EndNode.class, 50);

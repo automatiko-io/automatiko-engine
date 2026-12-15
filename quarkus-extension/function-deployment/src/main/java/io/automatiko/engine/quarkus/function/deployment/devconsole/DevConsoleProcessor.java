@@ -13,7 +13,7 @@ import org.jboss.jandex.AnnotationInstance;
 import org.jboss.jandex.AnnotationTarget.Kind;
 import org.jboss.jandex.MethodInfo;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 import io.automatiko.engine.function.dev.WorkflowFunctionInfo;
 import io.automatiko.engine.quarkus.function.deployment.AutomatikoFunctionProcessor;

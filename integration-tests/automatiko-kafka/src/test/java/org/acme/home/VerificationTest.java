@@ -18,10 +18,10 @@ import io.automatiko.engine.services.event.impl.CountDownProcessInstanceEventPub
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.http.ContentType;
 import io.smallrye.reactive.messaging.kafka.KafkaRecord;
-import io.smallrye.reactive.messaging.memory.InMemoryConnector;
-import io.smallrye.reactive.messaging.memory.InMemorySink;
-import io.smallrye.reactive.messaging.memory.InMemorySource;
-import jakarta.enterprise.inject.Any;
+import io.smallrye.reactive.messaging.memory.TestingConnector;
+import org.eclipse.microprofile.reactive.messaging.spi.Connector;
+import io.smallrye.reactive.messaging.memory.TestOutgoing;
+import io.smallrye.reactive.messaging.memory.TestIncoming;
 import jakarta.enterprise.inject.Produces;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
@@ -32,8 +32,8 @@ public class VerificationTest {
  // @formatter:off
     
     @Inject 
-    @Any
-    InMemoryConnector connector;
+    @Connector(TestingConnector.CONNECTOR)
+    TestingConnector connector;
     
     private CountDownProcessInstanceEventPublisher execCounter = new CountDownProcessInstanceEventPublisher();
     
@@ -48,13 +48,13 @@ public class VerificationTest {
     public void testProcessExecution() throws InterruptedException {
         String temp = "{\"timestamp\":1, \"value\" : 45.0, \"location\":\"kitchen\"}";
         
-        InMemorySource<KafkaRecord<String, String>> channelAlarms = connector.source("alarm");  
-        InMemorySink<KafkaRecord<String, String>> channelPocessed = connector.sink("processed");
+        TestIncoming<KafkaRecord<String, String>> channelAlarms = connector.incoming("alarm");  
+        TestOutgoing<KafkaRecord<String, String>> channelPocessed = connector.outgoing("processed");
         
         String id = "room";
         
         execCounter.reset(1);
-        channelAlarms.send(KafkaRecord.of(id, temp));
+        channelAlarms.deliver(KafkaRecord.of(id, temp));
         execCounter.waitTillCompletion(5);
          
         given()
@@ -106,7 +106,7 @@ public class VerificationTest {
         .then().statusCode(200)
             .body("$.size()", is(0));
         
-        List<? extends Message<KafkaRecord<String, String>>> received = channelPocessed.received();
+        List<? extends Message<KafkaRecord<String, String>>> received = channelPocessed.sent();
         assertEquals(1, received.size());
         channelPocessed.clear();
     }
@@ -116,16 +116,16 @@ public class VerificationTest {
     public void testProcessViaIntermediateEventExecution() throws InterruptedException {
         String temp = "{\"timestamp\":1, \"value\" : 25.0, \"location\":\"kitchen\"}";
         
-        InMemorySource<KafkaRecord<String, String>> channelAlarms = connector.source("alarm");
+        TestIncoming<KafkaRecord<String, String>> channelAlarms = connector.incoming("alarm");
         
-        InMemorySource<KafkaRecord<String, String>> channelExtraAlarms = connector.source("extraalarms");        
+        TestIncoming<KafkaRecord<String, String>> channelExtraAlarms = connector.incoming("extraalarms");        
         
-        InMemorySink<KafkaRecord<String, String>> channelPocessed = connector.sink("processed");
+        TestOutgoing<KafkaRecord<String, String>> channelPocessed = connector.outgoing("processed");
         
         String id = "room";
         
         execCounter.reset(1);
-        channelAlarms.send(KafkaRecord.of(id, temp));
+        channelAlarms.deliver(KafkaRecord.of(id, temp));
         execCounter.waitTillCompletion(5);
          
         given()
@@ -156,7 +156,7 @@ public class VerificationTest {
         assertEquals(0, taskInfo.size());
         
         execCounter.reset(1);
-        channelExtraAlarms.send(KafkaRecord.of(id, temp));
+        channelExtraAlarms.deliver(KafkaRecord.of(id, temp));
         execCounter.waitTillCompletion(5);
         
         given()
@@ -166,7 +166,7 @@ public class VerificationTest {
         .then().statusCode(200)
             .body("$.size()", is(0));
         
-        List<? extends Message<KafkaRecord<String, String>>> received = channelPocessed.received();
+        List<? extends Message<KafkaRecord<String, String>>> received = channelPocessed.sent();
         assertEquals(0, received.size());
         channelPocessed.clear();
     }
@@ -176,14 +176,14 @@ public class VerificationTest {
     public void testProcessViaBoundaryEventExecution() throws InterruptedException {
         String temp = "{\"timestamp\":1, \"value\" : 45.0, \"location\":\"kitchen\"}";
         
-        InMemorySource<KafkaRecord<String, String>> channelAlarms = connector.source("alarm");        
-        InMemorySource<KafkaRecord<String, String>> channelCanceledAlarms = connector.source("canceledalarms");               
-        InMemorySink<KafkaRecord<String, String>> channelPocessed = connector.sink("processed");
+        TestIncoming<KafkaRecord<String, String>> channelAlarms = connector.incoming("alarm");        
+        TestIncoming<KafkaRecord<String, String>> channelCanceledAlarms = connector.incoming("canceledalarms");               
+        TestOutgoing<KafkaRecord<String, String>> channelPocessed = connector.outgoing("processed");
         
         String id = "room";
         
         execCounter.reset(1);
-        channelAlarms.send(KafkaRecord.of(id, temp));
+        channelAlarms.deliver(KafkaRecord.of(id, temp));
         execCounter.waitTillCompletion(5);
          
         given()
@@ -214,7 +214,7 @@ public class VerificationTest {
         assertEquals(1, taskInfo.size());
         
         execCounter.reset(1);
-        channelCanceledAlarms.send(KafkaRecord.of(id, temp));
+        channelCanceledAlarms.deliver(KafkaRecord.of(id, temp));
         execCounter.waitTillCompletion(5);
         
         given()
@@ -224,7 +224,7 @@ public class VerificationTest {
         .then().statusCode(200)
             .body("$.size()", is(0));
         
-        List<? extends Message<KafkaRecord<String, String>>> received = channelPocessed.received();
+        List<? extends Message<KafkaRecord<String, String>>> received = channelPocessed.sent();
         assertEquals(0, received.size());
         channelPocessed.clear();
     }
@@ -234,19 +234,19 @@ public class VerificationTest {
     public void testProcessViaIntermediateEventExecutionCorrelation() throws InterruptedException {
         String temp = "{\"timestamp\":1, \"value\" : 25.0, \"location\":\"kitchen\"}";
         
-        InMemorySource<KafkaRecord<String, String>> channelAlarms = connector.source("alarm");
+        TestIncoming<KafkaRecord<String, String>> channelAlarms = connector.incoming("alarm");
         
-        InMemorySource<KafkaRecord<String, String>> channelExtraAlarms = connector.source("extraalarms");        
+        TestIncoming<KafkaRecord<String, String>> channelExtraAlarms = connector.incoming("extraalarms");        
         
-        InMemorySink<KafkaRecord<String, String>> channelPocessed = connector.sink("processed");
+        TestOutgoing<KafkaRecord<String, String>> channelPocessed = connector.outgoing("processed");
         
         String id = "room";
         String id2 = "room2";
         
         execCounter.reset(2);
-        channelAlarms.send(KafkaRecord.of(id, temp));
+        channelAlarms.deliver(KafkaRecord.of(id, temp));
         Thread.sleep(2000);
-        channelAlarms.send(KafkaRecord.of(id2, temp));
+        channelAlarms.deliver(KafkaRecord.of(id2, temp));
         execCounter.waitTillCompletion(5);
          
         given()
@@ -277,7 +277,7 @@ public class VerificationTest {
         assertEquals(0, taskInfo.size());
         
         execCounter.reset(1);
-        channelExtraAlarms.send(KafkaRecord.of(id, temp));
+        channelExtraAlarms.deliver(KafkaRecord.of(id, temp));
         execCounter.waitTillCompletion(5);
         
         given()
@@ -287,7 +287,7 @@ public class VerificationTest {
         .then().statusCode(200)
             .body("$.size()", is(1));
         
-        List<? extends Message<KafkaRecord<String, String>>> received = channelPocessed.received();
+        List<? extends Message<KafkaRecord<String, String>>> received = channelPocessed.sent();
         assertEquals(0, received.size());
         channelPocessed.clear();
         

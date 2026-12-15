@@ -20,8 +20,8 @@ import io.automatiko.engine.workflow.Sig;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.util.StdDateFormat;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.util.StdDateFormat;
 
 import org.eclipse.microprofile.reactive.messaging.Message;
 
@@ -176,7 +176,7 @@ public class $Type$MessageConsumer {
         if (metadata == null) {
             return "application/json; charset=UTF-8";
         }
-        return metadata.getContentType().orElse("application/json; charset=UTF-8");        
+        return metadata.getEffectiveContentType().orElse("application/json; charset=UTF-8");        
     }
 	
    protected String appProperty(Message<byte[]> message, String name) {

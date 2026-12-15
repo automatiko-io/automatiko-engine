@@ -17,11 +17,11 @@ import io.automatiko.engine.services.event.impl.CountDownProcessInstanceEventPub
 import io.quarkus.test.junit.QuarkusTest;
 import io.quarkus.test.junit.TestProfile;
 import io.restassured.http.ContentType;
-import io.smallrye.reactive.messaging.memory.InMemoryConnector;
-import io.smallrye.reactive.messaging.memory.InMemorySink;
-import io.smallrye.reactive.messaging.memory.InMemorySource;
+import io.smallrye.reactive.messaging.memory.TestingConnector;
+import org.eclipse.microprofile.reactive.messaging.spi.Connector;
+import io.smallrye.reactive.messaging.memory.TestOutgoing;
+import io.smallrye.reactive.messaging.memory.TestIncoming;
 import io.smallrye.reactive.messaging.pulsar.PulsarMessage;
-import jakarta.enterprise.inject.Any;
 import jakarta.enterprise.inject.Produces;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
@@ -32,8 +32,8 @@ public class BinaryCEVerificationTest {
  // @formatter:off
     
     @Inject 
-    @Any
-    InMemoryConnector connector;
+    @Connector(TestingConnector.CONNECTOR)
+    TestingConnector connector;
     
     private CountDownProcessInstanceEventPublisher execCounter = new CountDownProcessInstanceEventPublisher();
     
@@ -48,13 +48,13 @@ public class BinaryCEVerificationTest {
     public void testProcessExecution() throws InterruptedException {
         String temp = "{\"timestamp\":1, \"value\" : 45.0, \"location\":\"kitchen\"}";
         
-        InMemorySource<PulsarMessage<String>> channelAlarms = connector.source("alarm");  
-        InMemorySink<PulsarMessage<String>> channelPocessed = connector.sink("processed");
+        TestIncoming<PulsarMessage<String>> channelAlarms = connector.incoming("alarm");  
+        TestOutgoing<PulsarMessage<String>> channelPocessed = connector.outgoing("processed");
         
         String id = "room";
         
         execCounter.reset(1);
-        channelAlarms.send(PulsarMessage.of(temp, id));
+        channelAlarms.deliver(PulsarMessage.of(temp, id));
         execCounter.waitTillCompletion(5);        
         
         Map data = given()
@@ -99,7 +99,7 @@ public class BinaryCEVerificationTest {
         .then().statusCode(200)
             .body("$.size()", is(0));
         
-        List<? extends Message<PulsarMessage<String>>> received = channelPocessed.received();
+        List<? extends Message<PulsarMessage<String>>> received = channelPocessed.sent();
         assertEquals(1, received.size());
         channelPocessed.clear();
     }
@@ -109,16 +109,16 @@ public class BinaryCEVerificationTest {
     public void testProcessViaIntermediateEventExecution() throws InterruptedException {
         String temp = "{\"timestamp\":1, \"value\" : 25.0, \"location\":\"kitchen\"}";
         
-        InMemorySource<PulsarMessage<String>> channelAlarms = connector.source("alarm");
+        TestIncoming<PulsarMessage<String>> channelAlarms = connector.incoming("alarm");
         
-        InMemorySource<PulsarMessage<String>> channelExtraAlarms = connector.source("extraalarms");        
+        TestIncoming<PulsarMessage<String>> channelExtraAlarms = connector.incoming("extraalarms");        
         
-        InMemorySink<PulsarMessage<String>> channelPocessed = connector.sink("processed");
+        TestOutgoing<PulsarMessage<String>> channelPocessed = connector.outgoing("processed");
         
         String id = "room";
         
         execCounter.reset(1);
-        channelAlarms.send(PulsarMessage.of(temp, id));
+        channelAlarms.deliver(PulsarMessage.of(temp, id));
         execCounter.waitTillCompletion(5);
         
         Map data = given()
@@ -142,7 +142,7 @@ public class BinaryCEVerificationTest {
         assertEquals(0, taskInfo.size());
         
         execCounter.reset(1);
-        channelExtraAlarms.send(PulsarMessage.of(temp, id));
+        channelExtraAlarms.deliver(PulsarMessage.of(temp, id));
         execCounter.waitTillCompletion(5);
         
         given()
@@ -152,7 +152,7 @@ public class BinaryCEVerificationTest {
         .then().statusCode(200)
             .body("$.size()", is(0));
         
-        List<? extends Message<PulsarMessage<String>>> received = channelPocessed.received();
+        List<? extends Message<PulsarMessage<String>>> received = channelPocessed.sent();
         assertEquals(0, received.size());
         channelPocessed.clear();
     }
@@ -162,14 +162,14 @@ public class BinaryCEVerificationTest {
     public void testProcessViaBoundaryEventExecution() throws InterruptedException {
         String temp = "{\"timestamp\":1, \"value\" : 45.0, \"location\":\"kitchen\"}";
         
-        InMemorySource<PulsarMessage<String>> channelAlarms = connector.source("alarm");        
-        InMemorySource<PulsarMessage<String>> channelCanceledAlarms = connector.source("canceledalarms");               
-        InMemorySink<PulsarMessage<String>> channelPocessed = connector.sink("processed");
+        TestIncoming<PulsarMessage<String>> channelAlarms = connector.incoming("alarm");        
+        TestIncoming<PulsarMessage<String>> channelCanceledAlarms = connector.incoming("canceledalarms");               
+        TestOutgoing<PulsarMessage<String>> channelPocessed = connector.outgoing("processed");
         
         String id = "room";
         
         execCounter.reset(1);
-        channelAlarms.send(PulsarMessage.of(temp, id));
+        channelAlarms.deliver(PulsarMessage.of(temp, id));
         execCounter.waitTillCompletion(5);
         
         Map data = given()
@@ -193,7 +193,7 @@ public class BinaryCEVerificationTest {
         assertEquals(1, taskInfo.size());
         
         execCounter.reset(1);
-        channelCanceledAlarms.send(PulsarMessage.of(temp, id));
+        channelCanceledAlarms.deliver(PulsarMessage.of(temp, id));
         execCounter.waitTillCompletion(5);
         
         given()
@@ -203,7 +203,7 @@ public class BinaryCEVerificationTest {
         .then().statusCode(200)
             .body("$.size()", is(0));
         
-        List<? extends Message<PulsarMessage<String>>> received = channelPocessed.received();
+        List<? extends Message<PulsarMessage<String>>> received = channelPocessed.sent();
         assertEquals(0, received.size());
         channelPocessed.clear();
     }
@@ -213,19 +213,19 @@ public class BinaryCEVerificationTest {
     public void testProcessViaIntermediateEventExecutionCorrelation() throws InterruptedException {
         String temp = "{\"timestamp\":1, \"value\" : 25.0, \"location\":\"kitchen\"}";
         
-        InMemorySource<PulsarMessage<String>> channelAlarms = connector.source("alarm");
+        TestIncoming<PulsarMessage<String>> channelAlarms = connector.incoming("alarm");
         
-        InMemorySource<PulsarMessage<String>> channelExtraAlarms = connector.source("extraalarms");        
+        TestIncoming<PulsarMessage<String>> channelExtraAlarms = connector.incoming("extraalarms");        
         
-        InMemorySink<PulsarMessage<String>> channelPocessed = connector.sink("processed");
+        TestOutgoing<PulsarMessage<String>> channelPocessed = connector.outgoing("processed");
         
         String id = "room";
         String id2 = "room2";
         
         execCounter.reset(2);
-        channelAlarms.send(PulsarMessage.of(temp, id));
+        channelAlarms.deliver(PulsarMessage.of(temp, id));
         Thread.sleep(2000);
-        channelAlarms.send(PulsarMessage.of(temp, id2));
+        channelAlarms.deliver(PulsarMessage.of(temp, id2));
         execCounter.waitTillCompletion(5);        
         
         Map data = given()
@@ -249,7 +249,7 @@ public class BinaryCEVerificationTest {
         assertEquals(0, taskInfo.size());
         
         execCounter.reset(1);
-        channelExtraAlarms.send(PulsarMessage.of(temp, id));
+        channelExtraAlarms.deliver(PulsarMessage.of(temp, id));
         execCounter.waitTillCompletion(5);
         
         given()
@@ -259,7 +259,7 @@ public class BinaryCEVerificationTest {
         .then().statusCode(200)
             .body("$.size()", is(1));
         
-        List<? extends Message<PulsarMessage<String>>> received = channelPocessed.received();
+        List<? extends Message<PulsarMessage<String>>> received = channelPocessed.sent();
         assertEquals(0, received.size());
         channelPocessed.clear();
         

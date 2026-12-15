@@ -173,11 +173,6 @@ Knative (both service and eventing) environment
 | link:https://github.com/automatiko-io/automatiko-examples/tree/main/user-registration[link]
 
 |user registration
-|Serverless workflow based workflow for user registration that uses Swagger PetStore as user repository. Ready to be deployed to any
-Knative (both service and eventing) environment
-| link:https://github.com/automatiko-io/automatiko-examples/tree/main/user-registration-sw[link]
-
-|user registration
 |BPMN based workflow for user registration that uses Swagger PetStore as user repository. Ready to be deployed to
 Google Cloud Run environment
 | link:https://github.com/automatiko-io/automatiko-examples/tree/main/user-registration-gcp-cloudrun[link]

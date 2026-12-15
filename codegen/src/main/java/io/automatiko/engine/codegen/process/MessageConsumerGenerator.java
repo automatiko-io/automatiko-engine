@@ -187,7 +187,7 @@ public class MessageConsumerGenerator {
             context.setApplicationProperty(INCOMING_PROP_PREFIX + sanitizedName + ".failure-strategy", "ignore");
             context.setApplicationProperty(INCOMING_PROP_PREFIX + sanitizedName + ".cloud-events", "false");
             context.setApplicationProperty("quarkus.automatiko.messaging.as-cloudevents",
-                    isServerlessProcess() ? "true" : "false");
+                    "false");
             context.addInstruction(
                     "Properties for Apache Kafka based message event '" + trigger.getDescription() + "'");
             context.addInstruction(
@@ -208,7 +208,7 @@ public class MessageConsumerGenerator {
             context.setApplicationProperty("quarkus.index-dependency.sjms.group-id", "io.smallrye.reactive");
             context.setApplicationProperty("quarkus.index-dependency.sjms.artifact-id", "smallrye-reactive-messaging-jms");
             context.setApplicationProperty("quarkus.automatiko.messaging.as-cloudevents",
-                    isServerlessProcess() ? "true" : "false");
+                    "false");
 
             context.setApplicationProperty(INCOMING_PROP_PREFIX + sanitizedName + ".destination", sanitizedName.toUpperCase());
             context.setApplicationProperty(INCOMING_PROP_PREFIX + sanitizedName + ".broadcast", "true");
@@ -232,7 +232,7 @@ public class MessageConsumerGenerator {
             context.setApplicationProperty(INCOMING_PROP_PREFIX + sanitizedName + ".cloud-events", "false");
             context.setApplicationProperty(INCOMING_PROP_PREFIX + sanitizedName + ".broadcast", "true");
             context.setApplicationProperty("quarkus.automatiko.messaging.as-cloudevents",
-                    isServerlessProcess() ? "true" : "false");
+                    "false");
             context.addInstruction(
                     "Properties for AMQP based message event '" + trigger.getDescription() + "'");
             context.addInstruction("\t'" + INCOMING_PROP_PREFIX + sanitizedName
@@ -247,7 +247,7 @@ public class MessageConsumerGenerator {
             context.setApplicationProperty(INCOMING_PROP_PREFIX + sanitizedName + ".broadcast", "true");
 
             context.setApplicationProperty("quarkus.automatiko.messaging.as-cloudevents",
-                    isServerlessProcess() ? "true" : "false");
+                    "false");
             context.addInstruction(
                     "Properties for HTTP based message event '" + trigger.getDescription() + "'");
             context.addInstruction("\t'" + INCOMING_PROP_PREFIX + sanitizedName
@@ -268,7 +268,7 @@ public class MessageConsumerGenerator {
             context.setApplicationProperty(INCOMING_PROP_PREFIX + sanitizedName + ".broadcast", "true");
             context.setApplicationProperty(INCOMING_PROP_PREFIX + sanitizedName + ".failure-strategy", "nack");
             context.setApplicationProperty("quarkus.automatiko.messaging.as-cloudevents",
-                    isServerlessProcess() ? "true" : "false");
+                    "false");
 
             context.addInstruction(
                     "Properties for Apache Pulsar based message event '" + trigger.getDescription() + "'");
@@ -290,7 +290,7 @@ public class MessageConsumerGenerator {
                     "${" + INCOMING_PROP_PREFIX + sanitizedName + ".queue.name" + "}");
             context.setApplicationProperty(INCOMING_PROP_PREFIX + sanitizedName + ".broadcast", "true");
             context.setApplicationProperty("quarkus.automatiko.messaging.as-cloudevents",
-                    isServerlessProcess() ? "true" : "false");
+                    "false");
             context.addInstruction(
                     "Properties for RabbitMQ based message event '" + trigger.getDescription() + "'");
             context.addInstruction("\t'" + INCOMING_PROP_PREFIX + sanitizedName
@@ -631,9 +631,5 @@ public class MessageConsumerGenerator {
         } else if (!trigger.getName().equals(other.trigger.getName()))
             return false;
         return true;
-    }
-
-    private boolean isServerlessProcess() {
-        return (boolean) process.getMetaData().getOrDefault("IsServerlessWorkflow", false);
     }
 }

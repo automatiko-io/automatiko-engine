@@ -12,7 +12,7 @@ jobs:
     - name: Set up Apache Maven Central
       uses: actions/setup-java@v6.3.0
       with: # running setup-java again overwrites the settings.xml
-        java-version: 17
+        java-version: 21
         distribution: 'temurin'
         server-id: central-portal # Value of the distributionManagement/repository/id field of the pom.xml
         server-username: MAVEN_USERNAME # env variable for username in deploy

@@ -32,7 +32,6 @@
     <module>automatiko-workflow-core</module>
     <module>automatiko-workflow-compiler</module>
     <module>automatiko-workflow-bpmn2</module>
-    <module>automatiko-workflow-serverless</module>  
   </modules>
 
 </project>

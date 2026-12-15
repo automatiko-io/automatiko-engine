@@ -85,19 +85,15 @@ public class ExecutableProcessFactory extends ExecutableNodeContainerFactory {
     private static final Logger logger = LoggerFactory.getLogger(ExecutableProcessFactory.class);
 
     public static ExecutableProcessFactory createProcess(String id) {
-        return new ExecutableProcessFactory(id, ExecutableProcess.WORKFLOW_TYPE, false);
+        return new ExecutableProcessFactory(id, ExecutableProcess.WORKFLOW_TYPE);
     }
 
     public static ExecutableProcessFactory createProcess(String id, String type) {
-        return new ExecutableProcessFactory(id, type, false);
+        return new ExecutableProcessFactory(id, type);
     }
 
-    public static ExecutableProcessFactory createProcess(String id, String type, boolean isServerless) {
-        return new ExecutableProcessFactory(id, type, isServerless);
-    }
-
-    protected ExecutableProcessFactory(String id, String type, boolean isServerlessWorkflow) {
-        ExecutableProcess process = isServerlessWorkflow ? new ServerlessExecutableProcess() : new ExecutableProcess();
+    protected ExecutableProcessFactory(String id, String type) {
+        ExecutableProcess process = new ExecutableProcess();
         process.setId(id);
         process.setAutoComplete(true);
         process.setType(type);

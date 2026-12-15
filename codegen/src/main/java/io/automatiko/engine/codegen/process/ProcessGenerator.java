@@ -71,7 +71,6 @@ import io.automatiko.engine.workflow.base.core.datatype.impl.type.ObjectDataType
 import io.automatiko.engine.workflow.compiler.canonical.ProcessMetaData;
 import io.automatiko.engine.workflow.compiler.canonical.TriggerMetaData;
 import io.automatiko.engine.workflow.compiler.canonical.UserTaskModelMetaData;
-import io.automatiko.engine.workflow.sw.ServerlessFunctions;
 
 /**
  * Generates the Process&lt;T&gt; container for a process, which encapsulates
@@ -154,9 +153,6 @@ public class ProcessGenerator {
         compilationUnit.addImport("io.automatiko.engine.workflow.process.executable.core.ExecutableProcessFactory");
         compilationUnit.addImport(new ImportDeclaration(BaseFunctions.class.getCanonicalName(), true, true));
         compilationUnit.addImport(new ImportDeclaration(BaseFunctions.class.getCanonicalName(), false, false));
-        if (isServerlessWorkflow()) {
-            compilationUnit.addImport(new ImportDeclaration(ServerlessFunctions.class.getCanonicalName(), true, true));
-        }
         List<String> functions = context.getBuildContext().classThatImplement(Functions.class.getCanonicalName());
         functions.forEach(c -> {
             compilationUnit.addImport(new ImportDeclaration(c, true, true));
@@ -805,13 +801,5 @@ public class ProcessGenerator {
         } catch (ClassNotFoundException e) {
             return false;
         }
-    }
-
-    protected boolean isServerlessWorkflow() {
-
-        return ProcessCodegen.SUPPORTED_SW_EXTENSIONS.keySet().stream()
-                .filter(ext -> process.getResource() != null && process.getResource().getSourcePath().endsWith(ext)).findAny()
-                .isPresent();
-
     }
 }
